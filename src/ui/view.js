@@ -188,7 +188,7 @@
       b.style.cssText = `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`;
       if (ae && ae.z) b.style.zIndex = ae.z; // 다른 요소보다 앞에
       b.dataset.id = hp.id;
-      if (sc.kind === 'world' && hp.kind === 'move') b.append(h('span', 'hs-name', hp.label)); // 월드맵 마을 이름표(마우스를 올릴 때)
+      if ((sc.kind === 'world' || sc.kind === 'map') && hp.kind === 'move') b.append(h('span', 'hs-name', hp.label)); // 월드맵 마을 · 마을 지도 건물 이름표(마우스를 올릴 때)
       if (elImg) {
         const im = h('img', 'el-img'); im.src = elImg; im.alt = hp.label; im.draggable = false; b.append(im); b.classList.add('has-el');
         b.dataset.art = 'el/' + (spec_name || '');
