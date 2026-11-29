@@ -900,6 +900,17 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
 .opera.has-frames .hang,.opera.has-frames .op-frame{display:none}
 .opera.has-frames.shut{background:transparent}
 .stage-tags{position:relative;z-index:6}
+/* ===== 뒤로 가기 ▼: 어떤 그림 위에서도 잘 보이도록 종이 단추 위에 ===== */
+#stage .edge-back{z-index:8}
+#stage .edge-arrow{left:50%;bottom:12px;width:74px;height:44px;margin-left:-37px;opacity:.92;
+  background:#fffaf0 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24'><path d='M8 6 L20 18 L32 6' fill='none' stroke='%235a3b2a' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/32px 20px no-repeat;
+  border-radius:22px;box-shadow:0 0 0 3px rgba(90,59,42,.85),0 4px 10px rgba(0,0,0,.45)}
+#stage .edge-back:hover .edge-arrow{opacity:1;transform:translateY(2px)}
+/* ===== 월드맵: 마을에 마우스를 올리면 마을 이름 ===== */
+#stage .hs .hs-name{position:absolute;left:50%;top:-10px;transform:translate(-50%,-100%) scale(.9);opacity:0;pointer-events:none;white-space:nowrap;
+  font-family:var(--serif);font-size:30px;font-weight:700;color:#5a3b2a;background:#fffaf0;padding:6px 20px;border-radius:4px;
+  box-shadow:0 0 0 2px #c9a86a,3px 4px 0 rgba(60,40,20,.3);transition:opacity .18s,transform .18s;z-index:5}
+#stage .hs.hov .hs-name,#stage .hs:hover .hs-name{opacity:1;transform:translate(-50%,-100%) scale(1)}
 
 </style>
 </head>
@@ -2199,6 +2210,7 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
       b.style.cssText = `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`;
       if (ae && ae.z) b.style.zIndex = ae.z; // 다른 요소보다 앞에
       b.dataset.id = hp.id;
+      if (sc.kind === 'world' && hp.kind === 'move') b.append(h('span', 'hs-name', hp.label)); // 월드맵 마을 이름표(마우스를 올릴 때)
       if (elImg) {
         const im = h('img', 'el-img'); im.src = elImg; im.alt = hp.label; im.draggable = false; b.append(im); b.classList.add('has-el');
         b.dataset.art = 'el/' + (spec_name || '');
