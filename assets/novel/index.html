@@ -715,7 +715,6 @@
   </svg>
 
   <!-- 장미 꽃잎 파티클 레이어 -->
-  <div class="petals-layer" id="petalsLayer" aria-hidden="true"></div>
 
   <!-- 상단 타이틀 뱃지 -->
   <div class="top-title-pill">
@@ -783,8 +782,6 @@
     <button class="dock-btn" id="zoomInBtn" title="확대 (+)" aria-label="확대">+</button>
 
     <div class="dock-divider hide-mobile"></div>
-
-    <button class="dock-btn active-toggle hide-mobile" id="petalToggleBtn" title="장미 꽃잎 효과 켜기/끄기" aria-label="꽃잎 효과 토글">🌹</button>
     <button class="dock-btn" id="helpBtn" title="조작 도움말" aria-label="조작 도움말">?</button>
   </nav>
 
@@ -836,8 +833,6 @@
   const zoomOutBtn = document.getElementById('zoomOutBtn');
   const zoomResetBtn = document.getElementById('zoomResetBtn');
   const zoomInBtn = document.getElementById('zoomInBtn');
-  const petalToggleBtn = document.getElementById('petalToggleBtn');
-  const petalsLayer = document.getElementById('petalsLayer');
   const helpBtn = document.getElementById('helpBtn');
   const helpPopover = document.getElementById('helpPopover');
   const closeHelpBtn = document.getElementById('closeHelpBtn');
@@ -1464,10 +1459,6 @@
   sidePrevBtn.addEventListener('click', goPrev);
   sideNextBtn.addEventListener('click', goNext);
 
-  petalToggleBtn.addEventListener('click', () => {
-    const isHidden = petalsLayer.classList.toggle('hidden');
-    petalToggleBtn.classList.toggle('active-toggle', !isHidden);
-  });
 
   helpBtn.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -1518,7 +1509,6 @@
 
   // 13. 초기화 실행
   preloadAndDecodeAll();
-  initRosePetals();
   buildDesktopLeaves();
   recalculateLayout();
   updateZoomTransform(false);
