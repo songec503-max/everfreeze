@@ -45,7 +45,7 @@ for (const [id, p] of Object.entries(EF.PUZZLES)) {
   w(`- **해금 조건:** ${at.map(x => x.when).filter(Boolean).join(' / ') || '처음부터 열림'}`);
   w(`- **정답:** ${ans(p)}`);
   w(`- **퍼즐 창 안내문:** "${p.prompt}"`);
-  w(`- **힌트 (오답 ${EF.HINT_AFTER}번부터):** "${p.hint}"`);
+  [].concat(p.hint).forEach((t, i, a) => w(`- **힌트${a.length > 1 ? " " + (i + 1) + "차" : ""} (오답 ${EF.HINT_AFTER}번부터${i ? ", [다음 힌트]" : ""}):** "${t}"`));
   w(`- **틀렸을 때:** "${p.fail}"`);
   w(`- **풀면:** ${p.view ? `클로즈업 \`${p.view}\`` : ''}${(p.onSolve || []).map(a => a.grant ? ` · 증거 ${a.grant}(${EF.EVIDENCE[a.grant].name}) 얻음` : '').join('')}`);
   w(`- **성공 문장(기획 메모, 화면에는 안 나옴):** "${p.success}"`);

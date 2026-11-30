@@ -43,6 +43,20 @@
     return box;
   };
 
+  // 글 쪽지: '## 제목' · '*작은 글' · '---' 구분선 · 나머지는 문단
+  R.note = v => {
+    const box = h('div', 'cv-note' + (v.center ? ' center' : '') + (v.cols2 ? ' cols2' : '') + (v.small ? ' small' : ''));
+    const sheet = h('div', 'n-sheet');
+    v.lines.forEach(l => {
+      if (l === '---') sheet.append(h('hr', 'n-rule'));
+      else if (l.startsWith('## ')) sheet.append(h('div', 'n-title', l.slice(3)));
+      else if (l.startsWith('*')) sheet.append(h('div', 'n-small', l.slice(1)));
+      else sheet.append(h('p', 'n-line', l));
+    });
+    box.append(sheet);
+    return box;
+  };
+
   R.strip = v => {
     const box = h('div', 'cv-strip');
     const sheet = h('div', 'st-sheet');
@@ -215,6 +229,9 @@
     }
     cu.append(content);
     if (hasImg) { cu.classList.add('has-img'); cu.append(EF.blurBg()); } // 흐린 장면 배경(뒤에 깔림)
+    // 해설 문장: 클로즈업 아래쪽에 종이 띠로 (EF.VIEW_DESC)
+    const desc = id && EF.VIEW_DESC && EF.VIEW_DESC[id];
+    if (desc) cu.append(h('div', 'cu-desc', desc));
     // 돌아가기: 장면과 같은 하단 띠 + ▼
     const back = h('div', 'edge-back'); back.append(h('div', 'edge-arrow'));
     cu.append(back);
