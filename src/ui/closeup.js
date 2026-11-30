@@ -57,6 +57,14 @@
     return box;
   };
 
+  // 여러 글 쪽지를 정해진 자리에 (at: [x, y, w, h], 그림 창 기준)
+  R.multi = v => {
+    const box = h('div', 'cv-multi');
+    v.parts.forEach(pt => { const n = R.note(Object.assign({ center: true }, pt)); n.classList.add('mini');
+      Object.assign(n.style, { position: 'absolute', left: pt.at[0] + 'px', top: pt.at[1] + 'px', width: pt.at[2] + 'px', height: pt.at[3] + 'px' }); box.append(n); });
+    return box;
+  };
+
   R.strip = v => {
     const box = h('div', 'cv-strip');
     const sheet = h('div', 'st-sheet');
@@ -231,7 +239,13 @@
     if (hasImg) { cu.classList.add('has-img'); cu.append(EF.blurBg()); } // 흐린 장면 배경(뒤에 깔림)
     // 해설 문장: 클로즈업 아래쪽에 종이 띠로 (EF.VIEW_DESC)
     const desc = id && EF.VIEW_DESC && EF.VIEW_DESC[id];
-    if (desc) cu.append(h('div', 'cu-desc', desc));
+    if (desc) {
+      // 그림(과 얹은 글)을 조금 줄여 위로 올리고, 아래 빈자리에 해설 문장 (그림이 가려지지 않게)
+      const inner = h('div', 'cu-inner');
+      [...cu.children].filter(c => !c.classList.contains('cu-blur') && !c.classList.contains('edge-back')).forEach(c => inner.append(c));
+      cu.prepend(inner); cu.classList.add('with-desc');
+      cu.append(h('div', 'cu-desc', desc));
+    }
     // 돌아가기: 장면과 같은 하단 띠 + ▼
     const back = h('div', 'edge-back'); back.append(h('div', 'edge-arrow'));
     cu.append(back);
