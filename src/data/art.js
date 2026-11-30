@@ -31,7 +31,7 @@
       'to-archive': { at: [1005, 610, 410], img: 'RM_LIBRARY_READING-to-archive-locked',
         alt: { if: [{ stageMin: 3 }, { solved: 'P-LEDGER' }], img: 'RM_LIBRARY_READING-to-archive-open' } } } },
     RM_LIBRARY_ARCHIVE: {
-      el: { fragments: [340, 622, 170], 'archive-box': [670, 595, 360], 'to-secret': { box: [1058, 258, 104, 304] } },
+      el: { fragments: [340, 622, 170], 'archive-box': [670, 595, 360], 'to-secret': { at: [1110, 572, 300], img: 'RM_LIBRARY_EXT-lib-door' } }, // 퍼즐을 풀면 책장 자리에 도서관과 같은 문
       deco: [{ img: 'RM_LIBRARY_ARCHIVE-bookcase', at: [1105, 570, 330], showIf: [{ not: { solved: 'P-ARCHIVE' } }] }] },
     RM_LIBRARY_SECRET: { el: {
       journal: [400, 612, 225], 'old-record': [820, 612, 325] } },

@@ -912,6 +912,17 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
   box-shadow:0 0 0 2px #c9a86a,3px 4px 0 rgba(60,40,20,.3);transition:opacity .18s,transform .18s;z-index:5}
 #stage .hs.hov .hs-name,#stage .hs:hover .hs-name{opacity:1;transform:translate(-50%,-100%) scale(1)}
 
+/* ===== 피드백 2 ===== */
+/* 당긴 레버: 막대가 홈 위쪽에서 아래로 내려오고 공이 맨 아래 (그림을 뒤집어 아래로) */
+.pa-lever.down{transform:translateY(42%) scale(.814,-.814);filter:none}
+/* 기록 조각: 마우스를 올려도 조각 그림이 그대로 (흰 배경으로 덮이지 않게) */
+.stile.pic.movable:hover{background-color:transparent;filter:brightness(1.06)}
+/* 키가 큰 건물(새집 탑 · 시계탑 · 등대)은 이름표를 건물 아래에 */
+#stage .hs .hs-name.below{top:auto;bottom:-8px;transform:translate(-50%,100%) scale(.9)}
+#stage .hs.hov .hs-name.below,#stage .hs:hover .hs-name.below{transform:translate(-50%,100%) scale(1)}
+/* 마을 커튼을 조금 더 크게: 위쪽 빈 하늘이 보이지 않게 (가장자리는 그림 창 밖으로 잘림) */
+#stage .curtain-img{inset:-7% -3% -3% -3%}
+
 </style>
 </head>
 <body>
@@ -1614,7 +1625,6 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
   add({
     id: 'RM_LIBRARY_ARCHIVE', name: '자료 보관실', kind: 'location', parent: 'RM_LIBRARY_READING', village: '로즈메리',
     // 기록 조각 퍼즐을 풀면 비밀 통로가 열린 그림(assets/bg/RM_LIBRARY_ARCHIVE_open.png)으로 바뀐다
-    bgAlt: { if: [{ solved: 'P-ARCHIVE' }], id: 'RM_LIBRARY_ARCHIVE_open' },
     bg: room('#b9ad99', '#6f5a48'), intro: { 1: '오래된 자료를 모아 둔 보관실. 서류가 선반마다 정리되어 있다.', 3: '서류 사이에 빈자리가 있다. 그 자리만 먼지가 묻어 있지 않다.', 5: '선반의 서류가 서로 다른 자리에 겹쳐 보인다. 빈자리만 그대로다.' },
     hotspots: [
       puzzle('fragments', '기록 조각', '🧩', [150, 320, 240, 150], 'P-ARCHIVE'),
@@ -1767,7 +1777,7 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
       'to-archive': { at: [1005, 610, 410], img: 'RM_LIBRARY_READING-to-archive-locked',
         alt: { if: [{ stageMin: 3 }, { solved: 'P-LEDGER' }], img: 'RM_LIBRARY_READING-to-archive-open' } } } },
     RM_LIBRARY_ARCHIVE: {
-      el: { fragments: [340, 622, 170], 'archive-box': [670, 595, 360], 'to-secret': { box: [1058, 258, 104, 304] } },
+      el: { fragments: [340, 622, 170], 'archive-box': [670, 595, 360], 'to-secret': { at: [1110, 572, 300], img: 'RM_LIBRARY_EXT-lib-door' } }, // 퍼즐을 풀면 책장 자리에 도서관과 같은 문
       deco: [{ img: 'RM_LIBRARY_ARCHIVE-bookcase', at: [1105, 570, 330], showIf: [{ not: { solved: 'P-ARCHIVE' } }] }] },
     RM_LIBRARY_SECRET: { el: {
       journal: [400, 612, 225], 'old-record': [820, 612, 325] } },
@@ -2160,8 +2170,7 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
       : EF.BG_IMAGES.includes(bgId) ? `url(assets/bg/${bgId}.png) center/cover no-repeat, ` : '';
     // 마을 커튼 그림 (있으면 CSS 커튼 대신 이 그림이 무대 틀이 된다)
     const ck = 'curtain/' + EF.curtainFor(sc), hasCurtain = EF.artHas(ck);
-    const bigWorld = sc.kind === 'world' && EF.artHas('opening/open-2'); // 월드맵은 큰 시작 커튼이 틀이 된다
-    curtainEl.style.backgroundImage = hasCurtain && !bigWorld ? `url(${EF.artSrc(ck)})` : '';
+    curtainEl.style.backgroundImage = hasCurtain ? `url(${EF.artSrc(ck)})` : ''; // 월드맵도 지도 커튼
     if (UI.bigCurtainRest) UI.bigCurtainRest();
     document.body.classList.toggle('has-curtain', hasCurtain);
     // 장식 (누를 수 없는 그림)
@@ -2210,7 +2219,7 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
       b.style.cssText = `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`;
       if (ae && ae.z) b.style.zIndex = ae.z; // 다른 요소보다 앞에
       b.dataset.id = hp.id;
-      if ((sc.kind === 'world' || sc.kind === 'map') && hp.kind === 'move') b.append(h('span', 'hs-name', hp.label)); // 월드맵 마을 · 마을 지도 건물 이름표(마우스를 올릴 때)
+      if ((sc.kind === 'world' || sc.kind === 'map') && hp.kind === 'move') b.append(h('span', 'hs-name' + (['m-tower', 'm-plaza', 'm-light'].includes(hp.id) ? ' below' : ''), hp.label)); // 월드맵 마을 · 마을 지도 건물 이름표(마우스를 올릴 때)
       if (elImg) {
         const im = h('img', 'el-img'); im.src = elImg; im.alt = hp.label; im.draggable = false; b.append(im); b.classList.add('has-el');
         b.dataset.art = 'el/' + (spec_name || '');
@@ -3251,8 +3260,7 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
       // 월드맵이면 묶인 커튼(open-2)이 큰 틀로 남고, 마을에서는 사라진다
       UI.bigCurtainRest = () => {
         if (!big || C.state !== 'play' || C.busy) return;
-        const world = EF.SCENES[EF.state.scene].kind === 'world';
-        frameImg.src = frames[2]; big.classList.toggle('hide', !world); document.body.classList.toggle('big-world', world);
+        big.classList.add('hide'); document.body.classList.remove('big-world'); // 열린 뒤에는 큰 커튼을 걷는다(지도 · 마을은 각자의 커튼)
       };
       // 그림 창 안에 대화 · 퍼즐 · 안내 창이 열리면 큰 커튼을 그림 창 뒤로 (창이 가려지지 않게)
       new MutationObserver(() => document.body.classList.toggle('ovl', !!stage.querySelector('.scrim, .closeup')))
@@ -3273,7 +3281,7 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
       op.classList.remove('closed'); op.classList.add('opening');
       if (frames) {
         big.classList.remove('hide'); if (bigLogo) bigLogo.classList.add('gone');
-        const world = EF.SCENES[EF.state.scene].kind === 'world', last = world ? 2 : 3;
+        const world = false, last = 3;
         for (let i = 1; i <= last; i++) { await wait(step); frameImg.src = frames[i]; op.classList.remove('shut'); }
         await wait(step); if (!world) big.classList.add('hide'); document.body.classList.toggle('big-world', world);
       }

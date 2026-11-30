@@ -190,7 +190,6 @@
   add({
     id: 'RM_LIBRARY_ARCHIVE', name: '자료 보관실', kind: 'location', parent: 'RM_LIBRARY_READING', village: '로즈메리',
     // 기록 조각 퍼즐을 풀면 비밀 통로가 열린 그림(assets/bg/RM_LIBRARY_ARCHIVE_open.png)으로 바뀐다
-    bgAlt: { if: [{ solved: 'P-ARCHIVE' }], id: 'RM_LIBRARY_ARCHIVE_open' },
     bg: room('#b9ad99', '#6f5a48'), intro: { 1: '오래된 자료를 모아 둔 보관실. 서류가 선반마다 정리되어 있다.', 3: '서류 사이에 빈자리가 있다. 그 자리만 먼지가 묻어 있지 않다.', 5: '선반의 서류가 서로 다른 자리에 겹쳐 보인다. 빈자리만 그대로다.' },
     hotspots: [
       puzzle('fragments', '기록 조각', '🧩', [150, 320, 240, 150], 'P-ARCHIVE'),
