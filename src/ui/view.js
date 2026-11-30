@@ -88,6 +88,7 @@
     UI.initStageCurtain(); // 오페라 커튼: 시작 화면 · 스크롤로 막 내리기 · 무대 뒤 (backstage.js)
     if (UI.initGuide) UI.initGuide(); // 월드맵 · 도움말 버튼과 안내 쪽지 (guide.js)
     if (EF.applyBrand) EF.applyBrand(); // 로고 · 앰블럼 그림 (art.js)
+    if (EF.preloadAll) setTimeout(EF.preloadAll, 300); // 그림 미리 불러오기
   };
 
   UI.fit = function () {
@@ -171,6 +172,7 @@
     pintro.textContent = EF.introFor(sc, stg);
     backEl.style.display = sc.parent ? '' : 'none';
 
+    if (EF.preloadAround) EF.preloadAround(sc.id); // 다음에 갈 곳의 그림을 먼저 불러 둔다
     // 핫스팟
     hsEl.innerHTML = '';
     sc.hotspots.forEach(hp => {
@@ -189,7 +191,7 @@
       b.dataset.id = hp.id;
       if ((sc.kind === 'world' || sc.kind === 'map') && hp.kind === 'move') b.append(h('span', 'hs-name' + (['m-tower', 'm-plaza', 'm-light', 'go-gw'].includes(hp.id) ? ' below' : ''), hp.label)); // 월드맵 마을 · 마을 지도 건물 이름표(마우스를 올릴 때)
       if (elImg) {
-        const im = h('img', 'el-img'); im.src = elImg; im.alt = hp.label; im.draggable = false; b.append(im); b.classList.add('has-el');
+        const im = h('img', 'el-img'); im.decoding = 'async'; im.src = elImg; im.alt = hp.label; im.draggable = false; b.append(im); b.classList.add('has-el');
         b.dataset.art = 'el/' + (spec_name || '');
         if (ae && ae.rot) b.style.transform = `rotate(${ae.rot}deg)`; // 비스듬히 놓인 물건
       }
