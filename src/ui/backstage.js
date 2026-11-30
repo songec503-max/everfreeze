@@ -10,11 +10,11 @@
 
   // 무대 뒤 작품 3개 (작업물이 오면 body 만 바꾸면 된다)
   const PAGES = [
-    { id: 'artbook', tab: '아트북', desc: '세 마을과 인물들을 그린 설정 그림 모음',
+    { id: 'artbook', tab: '아트북', desc: 'EVERFREEZE 아트, 설정 모음 - 제작: 세미',
       body: '<div class="ph-grid">' + ['캐릭터', '환경', '랜드마크', '키 비주얼'].map(t => `<div class="ph-frame"><b>${t}</b><span>아트북 이미지가 들어올 예정입니다.</span></div>`).join('') + '</div>' },
-    { id: 'novel', tab: '그래픽노블', desc: '봄 3일 이전, 클로버와 아리아의 이야기',
+    { id: 'novel', tab: '그래픽노블', desc: 'EVERFREEZE 스토리 설명 - 제작: min',
       body: '<div class="ph-frame tall"><b>그래픽노블</b><span>이 자리에 EVERFREEZE 그래픽노블이 들어올 예정입니다.</span></div>' },
-    { id: 'trailer', tab: '트레일러', desc: 'EVERFREEZE 소개 영상',
+    { id: 'trailer', tab: '트레일러', desc: 'EVERFREEZE 소개 영상 - 제작: 빈',
       body: '<div class="ph-frame wide"><b>트레일러</b><span>이 자리에 EVERFREEZE 트레일러 영상이 들어올 예정입니다.</span></div>' }
   ];
 
