@@ -913,3 +913,10 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
 #stage .hs.hov .hs-name.below,#stage .hs:hover .hs-name.below{transform:translate(-50%,100%) scale(1)}
 /* 마을 커튼을 조금 더 크게: 위쪽 빈 하늘이 보이지 않게 (가장자리는 그림 창 밖으로 잘림) */
 #stage .curtain-img{inset:-7% -3% -3% -3%}
+/* 새집 레버: 바탕 그림 비율 그대로, 레버는 각 홈에 정확히 (보내 주신 그림 기준)
+   세운 레버: 공이 홈 위쪽 · 당긴 레버: 막대 윗끝이 홈 안(41%), 공 아래 끝이 바탕의 93% */
+.pa-levdev{width:600px;height:362px}
+.pa-levrow{inset:0;top:0;height:100%;display:block}
+.pa-lever{position:absolute;width:11.3%;height:51.1%;top:20.6%;transform:translateX(-50%);transform-origin:50% 50%}
+.pa-lever img{width:100%;height:100%;display:block}
+.pa-lever.down{top:41.9%;transform:translateX(-50%) scaleY(-1);filter:none}

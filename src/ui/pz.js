@@ -341,8 +341,10 @@
     const trail = h('div', 'lever-trail');
     const draw = () => {
       row.innerHTML = ''; trail.innerHTML = '';
-      p.display.forEach(k => {
+      const SLOT = [22.7, 40.9, 59.1, 77.3]; // 바탕 그림의 홈 가운데(가로 %)
+      p.display.forEach((k, ix) => {
         const b = h('button', 'pa-lever' + (seq.includes(k) ? ' down' : '')); b.title = byKey[k].name;
+        b.style.left = SLOT[ix] + '%';
         b.append(img('lever-' + k)); b.disabled = seq.includes(k);
         b.onclick = () => { seq.push(k); api.clear(); draw(); };
         row.append(b);
