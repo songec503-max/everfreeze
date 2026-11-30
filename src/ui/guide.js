@@ -95,7 +95,7 @@
     // 지금 누를 수 없는 버튼(클로즈업 · 대화 · 퍼즐 · 안내 창이 열려 있을 때)은 색을 빼서 꺼진 것처럼 보이게 한다
     const sync = () => {
       const off = !!(UI.busy || UI.dismiss);
-      [reset, help, map].forEach(b => { b.classList.toggle('off', off); b.disabled = off; b.setAttribute('aria-disabled', off); });
+      bar.querySelectorAll('.stag').forEach(b => { b.classList.toggle('off', off); b.disabled = off; b.setAttribute('aria-disabled', off); });
     };
     setInterval(sync, 150); sync();
     const wrap = document.getElementById('stagewrap'); wrap.parentNode.insertBefore(bar, wrap);

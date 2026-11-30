@@ -929,6 +929,45 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
 .pa-lever{position:absolute;width:11.3%;height:51.1%;top:20.6%;transform:translateX(-50%);transform-origin:50% 50%}
 .pa-lever img{width:100%;height:100%;display:block}
 .pa-lever.down{top:41.9%;transform:translateX(-50%) scaleY(-1);filter:none}
+/* 월드맵 지도 커튼: 기둥이 창 밖으로 나가고 커튼 자락 · 장식이 크게 보이도록 더 크게 */
+body[data-village="world"] #stage .curtain-img{inset:-12% -6.5% -2.5% -6.5%}
+/* 힌트 버튼: 위 버튼 줄의 오른쪽 끝 */
+.stage-tags .stag.hint{margin-left:auto}
+.stag.hint::before{background:#c9a24a}
+.hint-card{width:640px}
+.hint-where{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--frame-dk);margin:4px 0 10px}
+.hint-card .g-body{min-height:0}
+/* 퍼즐 2단계 힌트 */
+.phint .ph-line{margin:2px 0}
+.phint .ph-more{margin-top:6px}
+/* 글 쪽지 (빈 종이 그림 위에 얹는 글) */
+.cv-note{display:flex;align-items:flex-start;justify-content:flex-start;overflow:auto}
+.cv-note .n-sheet{width:100%;font-family:var(--serif);color:#3e2c22;line-height:1.55;padding:6px 14px}
+.cv-note.center .n-sheet{text-align:center}
+.cv-note.cols2 .n-sheet{column-count:2;column-gap:44px}
+.cv-note .n-title{font-size:24px;font-weight:700;color:#6b3b2e;margin:6px 0 4px;break-after:avoid}
+.cv-note .n-line{font-size:19px;margin:2px 0}
+.cv-note .n-small{font-size:16px;color:#7a6050;margin-top:8px}
+.cv-note .n-rule{border:0;border-top:1px dashed rgba(107,59,46,.45);margin:10px 0}
+.cv-note.small .n-line{font-size:16px}
+.cv-note.small .n-title{font-size:21px}
+.cv-pins .pin-note .pn-text{white-space:pre-line;font-family:var(--serif)}
+/* 클로즈업 해설 문장 (아래쪽 종이 띠) */
+.cu-desc{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);max-width:86%;z-index:5;padding:12px 26px;
+  font-family:var(--serif);font-size:22px;line-height:1.5;color:var(--ink);text-align:center;
+  background:#fffaf0;box-shadow:0 1px 0 var(--paper-edge),3px 4px 0 #ece0c8,0 10px 22px rgba(30,20,10,.35);border-left:6px solid var(--frame);
+  animation:descIn .35s ease-out}
+@keyframes descIn{from{opacity:0;transform:translate(-50%,10px)}}
+.cv-note.cols2 .n-rule{break-after:column;border:0;margin:0;height:0} /* 두 쪽짜리: 구분선에서 다음 쪽으로 */
+.cv-note.cols2 .n-sheet{column-gap:90px}
+.cv-multi{position:relative;width:100%;height:100%}
+.cv-note.mini .n-title{font-size:19px}
+.cv-note.mini .n-line{font-size:15px;line-height:1.45}
+.cv-note.mini .n-sheet{padding:2px 6px}
+/* 해설 문장이 있는 클로즈업: 그림은 위 80%, 문장은 아래 */
+.closeup.with-desc .cu-inner{position:absolute;inset:0;transform:scale(.8);transform-origin:50% 2%;display:flex}
+.closeup.with-desc .cu-inner>.cv-pic,.closeup.with-desc .cu-inner>[class^="cv-"]{flex:1}
+.closeup.with-desc .cu-desc{bottom:70px;max-width:80%;font-size:20px;padding:10px 24px}
 
 </style>
 </head>
@@ -1060,8 +1099,8 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
       { if: [{ flag: 'ariaConfronted' }], text: '아틀리에에 가 봐. 나는 여기서 기다릴게. …늘 그랬듯이.' },
       { ctx: '출입 차단', if: [{ talked: 'aria' }], text: '정리가 끝나면 제일 먼저 너를 부를게. 약속해.' },
       { ctx: '출입 차단', text: [
-        '안녕, 클로버. 도서관은 지금 정리 중이야.',
-        '미안해. 정리가 끝나면 제일 먼저 너를 부를게. 약속해.',
+        '안에 들어가고 싶니? 미안하지만 지금은 정리 중이란다.',
+        '걱정하지 않아도 돼. 필요한 건 내가 찾아다 줄게.',
         { clover: '정리는 언제 끝나?' },
         '곧 끝나. 조금만 기다려 줘.' ] },
       { if: [{ stageMin: 4 }], text: '오늘은 왜 이쪽으로 오는 거야? 전에는 이 길로 안 왔잖아?' },
@@ -1184,27 +1223,27 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
   const E = (id, type, name, place, desc) => ({ id, type, name, place, desc });
   EF.EVIDENCE = {};
   [
-    E('R-01', 'trace', '멈춘 시계', '광장 · 시계탑', '시계탑의 바늘이 어제와 같은 시각을 가리킨다. (임시)'),
-    E('R-02', 'trace', '서랍 속 메모', '클로버의 집', '같은 하루를 적은 메모가 여러 장 나왔다. (임시)'),
+    E('R-01', 'trace', '멈춘 시계', '광장 · 시계탑', '시계탑의 바늘은 어제와 같은 11시 59분을 가리킨 채 멈춰 있다.'),
+    E('R-02', 'trace', '서랍 속 메모', '클로버의 집', '날짜가 모두 봄 3일인 메모가 여러 장 나왔다. 글씨는 모두 클로버의 것이다.'),
     E('R-03', 'trace', '잡화점 장부', '벨라의 잡화점', '장부의 같은 날짜가 반복해서 적혀 있다. (임시)'),
-    E('R-04', 'trace', '게시판 기록', '광장 · 시계탑', '어제 떼어낸 공지가 오늘도 붙어 있다. (임시)'),
-    E('R-05', 'trace', '대출 장부', '열람실', '같은 책이 같은 사람에게 두 번 처음 대출되었다. (임시)'),
+    E('R-04', 'trace', '게시판 기록', '광장 · 시계탑', '어제 떼어낸 공지가 오늘 다시 붙어 있다. 똑같은 공지는 두 장이다.'),
+    E('R-05', 'trace', '대출 장부', '열람실', '주민 명부에 없는 이름, 하나가 장부에 적혀 있다. 하나는 같은 책을 같은 날짜에 두 번 처음 빌린 것으로 기록되어 있다.'),
     E('R-06', 'trace', '새집 장치', '새집 탑', '낮과 밤의 교대 장치가 같은 자리에서 반복된다. (임시)'),
     E('R-07', 'trace', '회전 선반', '만물상', '나이테 선반의 숫자가 되풀이되고 있다. (임시)'),
-    E('R-08', 'trace', '공방 작업대', '망토 공방', '계절이 바뀌어도 망토가 같은 단계에서 멈춰 있다. (임시)'),
-    E('R-09', 'trace', '우편함', '우체국 등대', '배달된 적 없는 편지가 매일 다시 도착한다. (임시)'),
-    E('R-10', 'trace', '복원된 기록', '자료 보관실', '복원한 기록에는 하루가 거꾸로 적혀 있다. (임시)'),
-    E('R-11', 'trace', '오래된 기록', '비밀 기록실', '아주 오래전부터 같은 날이 되풀이되었다는 기록. (임시)'),
-    E('R-12', 'trace', '편지', '우체국 등대', '클로버에게 보낸 것 같은, 부치지 못한 편지. (임시)'),
+    E('R-08', 'trace', '공방 작업대', '망토 공방', '망토의 바느질은 일곱 번째 땀에서 멈춰 있다.'),
+    E('R-09', 'trace', '우편함', '우체국 등대', '전달되지 않은 같은 편지가 매일 같은 우편함에 다시 나타난다.'),
+    E('R-10', 'trace', '복원된 기록', '자료 보관실', '찢어진 기록 조각이 한 장의 그림으로 이어졌다. 하루가 거꾸로 적혀 있다.'),
+    E('R-11', 'trace', '오래된 기록', '비밀 기록실', '오래된 기록에는 봄 3일이 여러 번 반복되었다고 적혀 있다.'),
+    E('R-12', 'trace', '편지', '우체국 등대', '클로버에게 남긴, 부치지 못한 편지. 우리는 이미 여러 번 봄 3일을 보냈다고 적혀 있다.'),
     E('R-13', 'trace', '아틀리에 작업대', '아틀리에', '유리 조각이 하나의 장면으로 이어진다. (임시)'),
-    E('C-01', 'clue', '교대 기록', '새집 탑', '낮과 밤의 교대 시각이 정확히 같다. 사람이 아닌 듯이. (임시)'),
-    E('C-02', 'clue', '해파리 조명', '루루의 카페', '조명이 손님의 움직임을 미리 따라간다. (임시)'),
-    E('C-03', 'clue', '관찰일지', '비밀 기록실', '마을 사람들의 행동이 하루 전에 적혀 있다. (임시)'),
-    E('LIB-BLOCK', 'clue', '도서관 출입 제한', '도서관 입구', '아리아가 도서관 출입을 막고 있다. (임시)'),
+    E('C-01', 'clue', '교대 기록', '새집 탑', '교대 기록의 날짜는 모두 봄 3일이고, 교대 시각도 초 단위까지 정확히 같다.'),
+    E('C-02', 'clue', '해파리 조명', '루루의 카페', '해파리 조명이 같은 순서로 하나씩 켜지고, 끝나면 다시 처음부터 되풀이된다.'),
+    E('C-03', 'clue', '관찰일지', '비밀 기록실', '오늘 일어난 일들이 어제 작성된 기록에 미리 적혀 있다.'),
+    E('LIB-BLOCK', 'clue', '도서관 출입 제한', '도서관 입구', '도서관이 정리 중이라며 출입을 막고 있다. 언제 다시 여는지는 적혀 있지 않다.'),
     E('O-01', 'opt', '잡화점 진열대', '벨라의 잡화점', '벨라가 아끼는 물건이 늘 같은 자리에 놓여 있다. (임시)'),
     E('O-02', 'opt', '선착장', '항구', '노아가 매번 같은 시각에 같은 곳에 서 있다. (임시)'),
     E('O-03', 'opt', '오래된 물건', '만물상', '오크스가 팔지 않는 낡은 물건. (임시)'),
-    E('O-04', 'opt', '책상 위 노트', '클로버의 집', '클로버 자신의 오래된 기록. (임시)')
+    E('O-04', 'opt', '책상 위 노트', '클로버의 집', '클로버의 노트는 봄 3일의 기록에서 끝나 있고, 그 뒤의 페이지는 모두 비어 있다.')
   ].forEach(e => (EF.EVIDENCE[e.id] = e));
 })();
 
@@ -1235,7 +1274,7 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
    type 별 화면은 src/ui/pz.js 에 있다.
      pick(하나 고르기) order(순서대로 누르기) code(숫자 입력) dial(다이얼) clock(시계 맞추기)
      lever(레버 순서) rings(회전 링) slide(슬라이드 3×3) cipher(암호 해독) signal(등대 신호) glass(유리 조각 2×2)
-   공통: view(풀린 모습 클로즈업) title level prompt hint(오답 3회부터 보임) success fail onSolve clueAt(단서 위치 메모)
+   공통: view(풀린 모습 클로즈업) title level prompt hint(오답 3회부터 1차 · [다음 힌트]로 2차, [위치, 읽는 법]) success fail onSolve clueAt(단서 위치 메모)
    - 건너뛰기 없음. 닫아도 미해결로 남는다. 오답 수는 EF.state.fails[퍼즐ID].
    - 단서는 항상 "다른 마을"에 둔다. 정답을 바꾸면 해당 단서 문장(scenes.js)도 같이 바꿀 것. */
 (function () {
@@ -1247,9 +1286,9 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
     'P-DRAWER': {
       view: 'v-drawer', // 풀면 이 클로즈업(views.js)이 열린다. success 문장은 화면에 나오지 않음(기획 메모용)
       title: '서랍 자물쇠', type: 'dial', digits: 3, answer: '417', level: '쉬움',
-      prompt: '서랍에 세 자리 숫자 다이얼 자물쇠가 걸려 있다.',
-      hint: '배가 정시에 들어온다고 했다. 항구에서 그 시각을 본 적이 있다.',
-      success: '딸깍, 하고 서랍이 열렸다. 같은 하루를 적은 메모가 여러 장 나왔다. (클로버의 과거 메모)',
+      prompt: '서랍에 세 자리 숫자 자물쇠가 걸려 있다. 자물쇠 옆에 작은 쪽지가 붙어 있다. “배가 항구에 들어오는 시각.”',
+      hint: ['루미나리아 항구에서 배와 관련된 단서를 찾아보자.', '항구 표지판에 적힌 입항 시각을 확인하고, 시각의 숫자 세 개를 입력하자.'],
+      success: '딸깍. 자물쇠가 열렸다. 서랍 안에는 접힌 메모 여러 장이 들어 있다. 종이는 서로 다른 만큼 낡았지만, 적힌 날짜는 모두 같다.',
       fail: '다이얼이 움직이지 않는다.',
       onSolve: [{ grant: 'R-02' }],
       clueAt: '루미나리아 · 항구 · 표지판 (입항 시각 4시 17분)'
@@ -1257,10 +1296,10 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
     'P-LEDGER': {
       view: 'v-ledger', // 풀면 이 클로즈업(views.js)이 열린다. success 문장은 화면에 나오지 않음(기획 메모용)
       title: '대출 장부 대조', type: 'pick', answer: 3, level: '쉬움',
-      prompt: '대출 장부에 같은 책을 빌려 간 사람들의 이름이 적혀 있다. 이상한 이름은 누구일까?',
+      prompt: '대출 장부에 같은 책을 빌려 간 사람들의 이름이 적혀 있다. 마을 주민 명부에 없는 이름은 누구일까?',
       options: ['토비', '마렌', '페넬', '하나', '로완'],
-      hint: '글렌위버의 마을 주택에 주민 명부가 있다. 장부의 이름과 하나씩 맞춰 보자.',
-      success: '명부에 없는 이름이 장부에 적혀 있다. 존재한 적 없는 사람이 같은 책을 반복해서 빌려 갔다.',
+      hint: ['글렌위버의 마을 주택에서 이름을 확인할 수 있다.', '주민 명부와 대출 장부의 이름을 하나씩 비교해 보자.'],
+      success: '주민 명부에 없는 이름, 하나가 장부에 적혀 있다. 하나는 같은 책을 같은 날짜에 두 번 처음 빌린 것으로 기록되어 있다.',
       fail: '그 사람은 명부에 있는 것 같다.',
       onSolve: [{ grant: 'R-05' }],
       clueAt: '글렌위버 · 마을 주택 · 주민 명부 (명부에 없는 이름 = 하나)'
@@ -1272,8 +1311,8 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
       // 위에서부터 줄마다 올 그림. 빈칸은 맨 아래 오른쪽.
       rows: [{ key: 'sun', icon: '☀️', name: '해' }, { key: 'tower', icon: '🕰️', name: '시계탑' }, { key: 'wave', icon: '🌊', name: '물결' }],
       scramble: 60,
-      hint: '글렌위버 공방의 망토 도안을 떠올려 보자. 위에는 해, 가운데에는 시계탑, 아래에는 물결이다.',
-      success: '조각이 이어졌다. 마을 전경이 그려진 기록이 복원되었다. 그리고 책장 뒤에서 무언가 열리는 소리가 났다.',
+      hint: ['글렌위버의 시에나 공방에서 비슷한 그림을 찾아보자.', '망토 옷본 옆의 그림을 위에서 아래로 읽고, 기록 조각도 같은 순서로 맞춰 보자.'],
+      success: '찢어진 기록 조각이 한 장의 그림으로 이어졌다. 그 순간, 책장 뒤쪽에서 무언가 열리는 소리가 났다.',
       fail: '그림이 이어지지 않는다.',
       onSolve: [{ grant: 'R-10' }],
       clueAt: '글렌위버 · 시에나의 계절 망토 공방 · 망토 (완성 도안)'
@@ -1281,11 +1320,11 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
     'P-OLDREC': {
       view: 'v-oldrec', // 풀면 이 클로즈업(views.js)이 열린다. success 문장은 화면에 나오지 않음(기획 메모용)
       title: '지워진 쪽수 해독', type: 'cipher', digits: 4, answer: '2737', level: '매우 어려움',
-      prompt: '기록의 쪽수가 지워지고 기호만 남아 있다. 기호마다 숫자 하나를 뜻하는 것 같다.',
+      prompt: '기록의 쪽수가 지워지고 기호만 남아 있다. 같은 기호는 같은 숫자를 뜻하는 것 같다.',
       symbols: ['▲', '★', '●', '★'],
       legend: ['★', '●', '▲'],
-      hint: '★은 시에나 공방 작업대, ●은 우체국 등대 우편함, ▲는 광장 게시판에서 본 숫자다. 각 장소의 글에 적혀 있다.',
-      success: '지워진 쪽수가 드러났다. 이 기록은 아주 오래전부터 이어져 왔다.',
+      hint: ['로즈메리 광장, 글렌위버 공방, 루미나리아 우체국에서 기호를 찾아보자.', '▲는 게시판의 공지, ★는 공방의 바느질 땀, ●은 우편함의 편지에 붙어 있다. 각각 몇 개인지 세어 기록의 기호 순서대로 입력하자.'],
+      success: '오래된 기록에는 봄 3일이 여러 번 반복되었다고 적혀 있다.',
       fail: '아무 일도 일어나지 않는다.',
       onSolve: [{ grant: 'R-11' }],
       clueAt: '공방 작업대(★=망토 7단계) · 등대 우편함(●=편지 3통) · 광장 게시판(▲=공지 2장)'
@@ -1300,7 +1339,7 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
                { key: 'yellow', name: '노랑', color: '#e8c547' }, { key: 'green', name: '초록', color: '#5fb37a' }],
       answer: ['blue', 'pink', 'yellow', 'green'],
       display: ['yellow', 'blue', 'green', 'pink'], // 화면에 놓인 순서
-      hint: '이 레버들과 똑같이 놓인 것을 본 적이 있다. 루미나리아 카페의 해파리 조명이 켜지는 순서다.',
+      hint: ['루미나리아의 루루 카페에서 네 가지 색을 찾아보자.', '해파리 조명이 켜지는 순서를 확인하고, 같은 색의 레버를 차례대로 당기자.'],
       success: '톱니가 멈추고 장치의 안쪽이 보였다. 낮과 밤이 "재생"되는 느낌이다.',
       fail: '레버가 툭 하고 원래 자리로 돌아갔다.',
       onSolve: [{ grant: 'R-06' }],
@@ -1311,7 +1350,7 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
       title: '나이테 회전 선반', type: 'rings', digits: 4, answer: '5911', level: '어려움',
       prompt: '나이테 모양의 링 네 개를 돌려 숫자를 맞추면 선반이 열린다고 한다.',
       labels: ['바깥', '', '', '안쪽'],
-      hint: '멈춘 시계의 시각이 열쇠다. 열람실 책장의 나이테 해설대로, 분이 먼저 오고 시가 뒤에 온다.',
+      hint: ['로즈메리 광장의 시계와 도서관 열람실 책장을 다시 살펴보자.', '「나이테 읽는 법」대로 바깥 링부터, 긴 바늘(분)의 숫자를 먼저 맞추고 짧은 바늘(시)을 뒤에 맞추자.'],
       success: '선반이 덜컥, 하고 멈췄다. 같은 숫자가 되풀이되던 흔적이 드러났다.',
       fail: '링이 헛돈다.',
       onSolve: [{ grant: 'R-07' }],
@@ -1322,9 +1361,9 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
     'P-MAILBOX': {
       view: 'v-mailbox', // 풀면 이 클로즈업(views.js)이 열린다. success 문장은 화면에 나오지 않음(기획 메모용)
       title: '우편함 시계', type: 'clock', answer: { h: 6, m: 20 }, level: '쉬움',
-      prompt: '우편함 위에 작은 시계가 달려 있다. 우편이 도착하는 시각에 맞추면 우편함이 열린다.',
-      hint: '로즈메리 잡화점 장부의 마지막 줄에 우편 마차가 도착하는 시각이 적혀 있었다.',
-      success: '찰칵, 우편함이 열렸다. 배달된 적 없는 편지가 매일 같은 자리에 다시 도착한다.',
+      prompt: '우편함 위에 작은 시계가 달려 있다. 우편 마차가 도착하는 시각에 맞추면 우편함이 열린다고 적혀 있다.',
+      hint: ['로즈메리의 벨라 잡화점에서 우편과 관련된 기록을 찾아보자.', '잡화점 장부의 마지막 줄에 적힌 우편 마차의 도착 시각으로 시계를 맞추자.'],
+      success: '찰칵, 우편함이 열렸다. 전달되지 않은 같은 편지가 매일 같은 우편함에 다시 나타난다.',
       fail: '시계가 째깍거릴 뿐 아무 일도 없다.',
       onSolve: [{ grant: 'R-09' }],
       clueAt: '로즈메리 · 벨라의 잡화점 · 장부 (우편 마차 6시 20분)'
@@ -1332,11 +1371,11 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
     'P-LETTER': {
       view: 'v-letter', // 풀면 이 클로즈업(views.js)이 열린다. success 문장은 화면에 나오지 않음(기획 메모용)
       title: '등대 신호 편지', type: 'signal', level: '쉬움',
-      prompt: '봉인된 편지에 "기록에 남은 순서대로 신호를 보내라"고 적혀 있다. 등대 불빛을 다섯 번 비춰 보자.',
+      prompt: '봉인된 편지에 “기록에 남은 순서대로 신호를 보내라.”라고 적혀 있다. 등대 불빛을 다섯 번 비춰 보자.',
       signals: [{ key: 'morning', name: '아침', icon: '🌅' }, { key: 'noon', name: '낮', icon: '☀️' },
                 { key: 'evening', name: '저녁', icon: '🌇' }, { key: 'night', name: '밤', icon: '🌙' }],
       answer: ['evening', 'night', 'morning', 'night', 'noon'],
-      hint: '로즈메리 자료 보관실에서 복원한 기록을 다시 보자. 화살표가 가리키는 쪽으로, 오른쪽 끝에서부터 거꾸로 읽어야 한다.',
+      hint: ['로즈메리 도서관의 자료 보관실에서 복원한 기록을 다시 살펴보자.', '기록의 오른쪽 끝에서 시작해 화살표가 가리키는 방향으로 순서대로 읽자.'],
       success: '봉인이 풀렸다. 클로버에게 보낸 것 같은, 부치지 못한 편지다. 소인의 날짜가 지워져 있다.',
       fail: '불빛이 바다 위에서 흩어졌다.',
       onSolve: [{ grant: 'R-12' }],
@@ -1352,7 +1391,7 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
       start: [{ p: 2, r: 1 }, { p: 0, r: 2 }, { p: 3, r: 0 }, { p: 1, r: 1 }], // 처음 놓인 조각(p)과 회전(r×90°, 시계 방향)
       // 조각마다 ▲ 가 가리켜야 할 쪽 (0 위 · 1 오른쪽 · 2 아래 · 3 왼쪽): 새벽 위 · 한낮 왼쪽 · 노을 아래 · 밤 위
       target: [0, 3, 2, 0],
-      hint: '하루는 시계 방향으로 흐른다. 왼쪽 위의 새벽에서 시작해 새집 탑의 교대 순서대로 놓자. ▲ 의 방향은 교대 기록 머리줄의 새가 날아가는 쪽이다.',
+      hint: ['글렌위버 새집 탑의 교대 기록과 로즈메리 광장의 시계를 다시 살펴보자.', '새벽부터 하루의 순서대로 시계 방향으로 놓고, 각 조각의 ▲ 방향은 교대 기록 속 새의 머리 방향에 맞추자.'],
       success: '유리 조각이 하나의 장면으로 이어졌다. 아무도 보지 않는 장면이었다.',
       fail: '빛이 어긋난다.',
       onSolve: [{ grant: 'R-13' }],
@@ -1377,6 +1416,7 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
      steps      바느질 단계(total 중 done 에서 멈춤, mark = 붙은 표시)
      pins       붙은 종이들(items: {icon, text, mark})
      stack      겹친 물건(icon, count, mark)
+     note       글 쪽지(lines: '## 제목' · '*작은 글' · '---' 구분선 · 나머지 문단, center/cols2/small)
      ringguide  「나이테 읽는 법」 그림(바깥 링부터, 긴 바늘 먼저)
    그림 파일이 있으면(EF.VIEW_IMAGES):
      - 퍼즐 단서 그림(기본): 숫자·글·기호까지 그림에 직접 그려져 있으므로 그림만 보여 준다.
@@ -1386,24 +1426,46 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
   EF.VIEW_IMAGES = []; // 예: ['v-oldthing'] → assets/view/v-oldthing.png
   const rep = (x, n) => Array.from({ length: n }, () => (Array.isArray(x) ? x.slice() : Object.assign({}, x)));
 
+  // 클로즈업 아래에 뜨는 해설 문장 (없으면 아무것도 안 뜬다)
+  EF.VIEW_DESC = {
+      "v-sign": "배는 매일 정해진 시각에 항구로 돌아온다고 적혀 있다.",
+      "v-desk": "책상 위에 낡은 노트가 놓여 있다. 노트는 봄 3일의 기록에서 끝나 있고, 그 뒤의 페이지는 모두 비어 있다.",
+      "v-drawer": "날짜가 모두 봄 3일인 메모가 여러 장 나왔다. 글씨는 모두 클로버의 것이다.",
+      "v-clock": "시계 바늘의 위치가 어제와 똑같다. 시계는 11시 59분을 가리킨 채 움직이지 않는다.",
+      "v-board": "어제 분명히 떼어낸 공지가 다시 붙어 있다. 똑같은 공지 두 장의 아래에는 빨간 삼각형이 하나씩 그려져 있다.",
+      "v-libnotice": "언제부터 정리 중인지, 언제 다시 문을 여는지는 적혀 있지 않다.",
+      "v-ledger": "주민 명부에 없는 이름, 하나가 장부에 적혀 있다. 같은 책을 같은 날짜에 두 번 처음 빌린 것으로 기록되어 있다.",
+      "v-record": "찢어진 기록 조각이 한 장의 그림으로 이어졌다. 그 순간, 책장 뒤쪽에서 무언가 열리는 소리가 났다.",
+      "v-journal": "오늘 일어난 일들이 어제 작성된 기록에 미리 적혀 있다.",
+      "v-oldrec": "오래된 기록에는 봄 3일이 여러 번 반복되었다고 적혀 있다.",
+      "v-shopledger": "장부의 날짜는 모두 봄 3일이다. 마지막 줄에 우편 마차가 도착하는 시각이 적혀 있다.",
+      "v-cloak": "망토 옷본 옆에 세 개의 작은 그림이 세로로 그려져 있다.",
+      "v-workbench": "작업대 위 망토에 바느질 자국이 이어져 있다. 별표 옆의 땀을 세어 보니 일곱 번째 땀에 바늘이 꽂혀 있다. 어제도 바늘은 같은 자리에 있었던 것 같다.",
+      "v-shiftlog": "교대 기록의 날짜는 모두 봄 3일이다. 새벽부터 밤까지의 교대 시각도 초 단위까지 정확히 같다.",
+      "v-jelly": "해파리 조명이 하나씩 켜진다. 마지막 불이 켜지자 처음과 똑같은 순서가 다시 시작된다.",
+      "v-mailbox": "클로버에게 보내는 편지 세 통이 들어 있다. 세 편지의 날짜와 받는 사람은 모두 같고, 봉투마다 ●이 하나씩 찍혀 있다. 배달 기록에는 아직 전달되지 않았다고 적혀 있다.",
+      "v-menu": "카페 메뉴판 옆에 해파리 조명에 대한 안내가 붙어 있다."
+  };
+
   EF.VIEWS = {
     // ===== 로즈메리 · 클로버의 집 =====
-    'v-desk':   { overlay: true, bare: true, box: [160, 100, 960, 370], kind: 'doc', paper: 'note', rows: ['🕰️ ✔', '🛒 ✔', '📚 ✖', '', ''] },             // 내 손글씨 같은데 쓴 기억이 없는 하루
-    'v-drawer': { overlay: true, bare: true, box: [160, 135, 960, 410], kind: 'pins', paper: 'drawer', items: rep({ text: '🕰️ → 🛒 → 🏠' }, 8) },        // 같은 하루가 여러 장
+    'v-desk': { overlay: true, bare: true, box: [185, 105, 910, 330], kind: 'note', cols2: true, lines: ["## 봄 2일", "내일은 광장에 가 보기로 했다.", "시계탑 앞 게시판에 새로운 공지가 붙는다고 한다.", "---", "## 봄 3일", "아침에 일어났을 때부터 어제와 비슷한 기분이 들었다.", "창문 밖에서 들리는 새소리도, 책상 위에 놓인 물건도 어제와 같았다.", "내일도 같은지 확인해 보자.", "*다음 장부터는 아무것도 적혀 있지 않다."] },
+    'v-drawer': { overlay: true, bare: true, box: [170, 140, 940, 400], kind: 'pins', paper: 'drawer', items: [{"text": "봄 3일\n아침에 일어났다.\n광장 시계가 멈춰 있는 것 같았다."}, {"text": "봄 3일\n어제도 같은 시각에 시계를 봤다.\n바늘이 움직이지 않았다."}, {"text": "봄 3일\n오늘도 같은 아침이다.\n이 메모들을 쓴 기억은 없지만,\n글씨는 분명 내 것이다."}] },
     'v-mirror': { kind: 'pic', icon: '🪞', tone: ['#f4e4d4', '#b9a38c'] },
 
     // ===== 로즈메리 · 광장 =====
     'v-clock':  { kind: 'clock', h: 11, m: 59 },                                                   // 11:59 · 시계 방향
-    'v-board':  { kind: 'pins', paper: 'cork', items: rep({ icon: '🧹', mark: '▲' }, 2) },          // ▲ = 2
+    // 게시판: 그림 속 빈 공지 2장(빨간 ▲) 위에 같은 공지 글을 얹는다
+    'v-board': { overlay: true, bare: true, box: [0, 0, 1280, 720], kind: 'multi', parts: [{ at: [385, 345, 220, 225], lines: ["## 봄맞이 행사 안내", "날짜: 봄 3일", "장소: 로즈메리 광장", "오늘도 광장에서 봄맞이 행사가 열립니다.", "주민 여러분의 많은 참여 바랍니다."] }, { at: [664, 345, 220, 225], lines: ["## 봄맞이 행사 안내", "날짜: 봄 3일", "장소: 로즈메리 광장", "오늘도 광장에서 봄맞이 행사가 열립니다.", "주민 여러분의 많은 참여 바랍니다."] }] },
 
     // ===== 로즈메리 · 도서관 =====
-    'v-libnotice': { overlay: true, kind: 'doc', paper: 'sign', rows: ['📚 🚫', '🔑 👤'] },
+    'v-libnotice': { overlay: true, bare: true, box: [330, 205, 620, 300], kind: 'note', center: true, lines: ["## 도서관 출입 안내", "도서관 내부 정리로 인해 잠시 출입을 제한합니다.", "정리가 끝나면 다시 이용하실 수 있습니다.", "마을의 모든 기록은 안전하게 보관되어 있으니 안심해 주세요.", "*도서관 관리자"] },
     'v-book':      { kind: 'ringguide' },                                                          // 바깥 링부터 · 분(긴 바늘) 먼저
     'v-ledger':    { kind: 'doc', paper: 'ledger', cols: ['📅', '👤', '📕'], rows: rep(['봄 3일', '하나', '첫 번째 하루'], 5) },
     'v-record':    { kind: 'strip', rtl: true, items: ['🌇', '🌙', '🌅', '🌙', '☀️'] },             // 오른쪽 끝(시작 표시)에서 왼쪽으로: 저녁 밤 아침 밤 낮
     'v-archivebox': { kind: 'pic', icon: '🗃️', tone: ['#b9ad99', '#6f5a48'] },
-    'v-journal':   { overlay: true, bare: true, box: [170, 195, 940, 390], kind: 'doc', paper: 'book', head: '📅 +1', rows: ['🧑 🕰️', '🧑 📖', '🧑 📓 👁️'] },  // 내일의 클로버
-    'v-oldrec':    { overlay: true, bare: true, box: [200, 175, 960, 370], kind: 'pins', paper: 'drawer', items: rep({ icon: '📅', text: '봄 3일' }, 10) },
+    'v-journal': { overlay: true, bare: true, box: [190, 190, 900, 400], kind: 'note', cols2: true, lines: ["## 관찰일지 · 봄 2일 — 다음 날 관찰 예정", "클로버는 아침에 집을 나선다.", "벨라는 잡화점 진열대의 물건을 정리한다.", "노아는 정해진 시각에 항구를 바라본다.", "시에나는 작업대 앞에서 일곱 번째 땀을 꿰맨다.", "모두 이전과 같은 순서로 움직일 예정이다.", "클로버가 기록에서 벗어나는 행동을 보이면 가까운 주민이 먼저 말을 걸 것.", "---", "## 봄 3일 — 관찰 결과", "예정된 행동이 같은 순서로 일어났다.", "클로버는 광장의 시계를 살펴본 뒤 잠시 움직이지 않았다.", "이전 기록과 다른 행동이다.", "계속 지켜볼 것."] },
+    'v-oldrec': { overlay: true, bare: true, box: [220, 175, 900, 380], kind: 'note', cols2: true, lines: ["## 기록 — 일부 복원됨", "오늘도 봄 3일이 시작되었다.", "시계는 같은 시각에 멈췄고, 주민들은 어제와 같은 길을 걸었다.", "처음 기록을 남겼을 때도 그랬다.", "두 번째 기록을 남겼을 때도 그랬다.", "얼마나 많은 봄 3일이 지났는지는 더 이상 셀 수 없다.", "다음 하루가 오지 않는다면, 이 기록만이라도 남아 있기를 바란다."] },
 
     // ===== 로즈메리 · 벨라의 잡화점 =====
     'v-display':    { kind: 'pic', icon: '🧺', tone: ['#f1ddc0', '#b98f6a'] },
@@ -1427,10 +1489,10 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
 
     // ===== 루미나리아 =====
     'v-mailbox':  { kind: 'stack', icon: '✉️', count: 3, mark: '●' },                               // ● = 3
-    'v-letter':   { overlay: true, bare: true, box: [700, 90, 520, 520], kind: 'doc', paper: 'note', head: '클로버에게,', rows: ['', '', '', ''], blur: true, foot: '▒▒▒▒' },
+    'v-letter': { overlay: true, bare: true, box: [720, 70, 500, 570], kind: 'note', small: true, lines: ["## 클로버에게", "네가 이 편지를 읽고 있다면 이번에는 내가 남긴 신호를 알아본 거겠지.", "우리는 이미 여러 번 봄 3일을 보냈어.", "하루가 끝날 때마다 사람들은 같은 자리에 돌아가고, 어제 나눈 말은 처음 듣는 말이 되어 버렸어.", "하지만 너는 가끔 이전의 일을 기억하는 것 같았어. 그래서 나는 네가 다시 찾을 수 있도록 이 편지를 남기기로 했어.", "내가 알아낸 것은 ▧▧▧에 적어 두었어. 그 기록을 보면 이 마을이 무엇을 감추고 있는지 조금은 알 수 있을 거야.", "부디 이번에는 잊지 말아 줘.", "*— ▧▧▧"] },
     'v-glassart': { kind: 'pic', icon: '🔮', tone: ['#e9e4f4', '#9f93bd'] },
     'v-atelier':  { kind: 'pic', icon: '🪟', tone: ['#c8b8e8', '#5a6a9a'] },
-    'v-menu':     { overlay: true, bare: true, box: [170, 175, 920, 290], kind: 'doc', paper: 'sign', cols: ['📅 −1', '📅'], rows: [['🍹', '🍹'], ['🥧', '🥧']] }, // 어제 = 오늘
+    'v-menu': { overlay: true, bare: true, box: [230, 185, 820, 280], kind: 'note', center: true, lines: ["## 오늘의 해파리 조명", "조명은 자리에 놓인 순서와 다른 순서로 하나씩 켜집니다.", "빛이 켜지는 모습을 살펴봐 주세요."] },
     // 놓인 자리는 레버와 같은 노랑 · 파랑 · 초록 · 분홍, 켜지는 순서는 파랑 → 분홍 → 노랑 → 초록 (order = colors 의 번호)
     'v-jelly':    { kind: 'lights', colors: ['#e8c547', '#5b8fd9', '#5fb37a', '#e59ac0'], order: [1, 3, 0, 2] },
     'v-pier':     { kind: 'pic', icon: '👣', tone: ['#cfe6f2', '#9ec6dc'] },
@@ -1745,8 +1807,8 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
 <script>
 /* 자동 생성 (tools/gen_art_sizes.py) — 손으로 고치지 않는다. 있는 그림 목록과 크기. */
 (function () {
-  window.EF.ART_FILES = {"bg/GW_HOUSE":[1280,720],"bg/GW_OAKS":[1280,720],"bg/GW_SIENNA":[1280,720],"bg/GW_TOWER":[1280,722],"bg/LM_ATELIER":[1280,720],"bg/LM_CAFE":[1280,720],"bg/LM_HARBOR":[1280,720],"bg/LM_LIGHTHOUSE":[1280,720],"bg/MAP_GLENWEAVER":[1280,720],"bg/MAP_LUMINARIA":[1280,720],"bg/MAP_ROSEMARY":[1280,720],"bg/RM_BELLA_SHOP":[1280,720],"bg/RM_HOME":[1280,720],"bg/RM_LIBRARY_ARCHIVE":[1280,720],"bg/RM_LIBRARY_EXT":[1280,720],"bg/RM_LIBRARY_READING":[1280,720],"bg/RM_LIBRARY_SECRET":[1280,720],"bg/RM_PLAZA":[1280,720],"bg/WORLD_MAP":[1280,720],"brand/emblem":[575,600],"brand/logo":[900,325],"crack/crack-01":[556,600],"crack/crack-02":[600,80],"crack/crack-03":[600,154],"crack/crack-04":[600,269],"crack/crack-05":[600,221],"crack/crack-06":[600,364],"crack/crack-07":[525,600],"crack/crack-08":[82,600],"crack/crack-09":[600,78],"crack/crack-10":[600,586],"cursor/stage1":[32,32],"cursor/stage2":[32,32],"cursor/stage3":[32,32],"cursor/stage4":[32,32],"cursor/stage5":[32,32],"curtain/curtain-glenweaver":[1400,788],"curtain/curtain-luminaria":[1400,788],"curtain/curtain-rosemary":[1400,788],"curtain/curtain-world":[1400,788],"el/GW_HOUSE-gw-resident":[244,640],"el/GW_HOUSE-registry":[640,596],"el/GW_OAKS-oaks":[346,640],"el/GW_OAKS-old-thing":[476,640],"el/GW_OAKS-shelf-spin":[639,640],"el/GW_SIENNA-cloak":[567,640],"el/GW_SIENNA-rack":[640,402],"el/GW_SIENNA-sienna":[329,640],"el/GW_SIENNA-summer":[573,640],"el/GW_SIENNA-workbench-gw":[640,484],"el/GW_TOWER-birdhouse":[640,387],"el/GW_TOWER-shift-log":[358,640],"el/LM_ATELIER-glass":[568,640],"el/LM_ATELIER-workbench-lm":[640,400],"el/LM_CAFE-jelly":[640,275],"el/LM_CAFE-lulu":[349,640],"el/LM_CAFE-menu":[344,640],"el/LM_HARBOR-boat":[588,640],"el/LM_HARBOR-pier":[640,225],"el/LM_HARBOR-sign":[356,640],"el/LM_HARBOR-turtle":[640,316],"el/LM_LIGHTHOUSE-letter":[640,504],"el/LM_LIGHTHOUSE-mailbox":[276,640],"el/LM_LIGHTHOUSE-noa":[344,640],"el/MAP_GLENWEAVER-m-house":[640,544],"el/MAP_GLENWEAVER-m-oaks":[640,477],"el/MAP_GLENWEAVER-m-sienna":[640,589],"el/MAP_GLENWEAVER-m-tower":[504,640],"el/MAP_LUMINARIA-m-atelier":[594,640],"el/MAP_LUMINARIA-m-cafe":[640,585],"el/MAP_LUMINARIA-m-harbor":[640,213],"el/MAP_LUMINARIA-m-light":[640,610],"el/MAP_ROSEMARY-m-home":[640,629],"el/MAP_ROSEMARY-m-lib":[640,625],"el/MAP_ROSEMARY-m-plaza":[525,640],"el/MAP_ROSEMARY-m-shop":[640,563],"el/RM_BELLA_SHOP-bella":[300,640],"el/RM_BELLA_SHOP-display":[640,471],"el/RM_BELLA_SHOP-ledger-shop":[640,329],"el/RM_HOME-desk":[640,612],"el/RM_HOME-drawer":[640,349],"el/RM_HOME-mirror":[388,640],"el/RM_LIBRARY_ARCHIVE-archive-box":[440,640],"el/RM_LIBRARY_ARCHIVE-bookcase":[218,640],"el/RM_LIBRARY_ARCHIVE-fragments":[640,360],"el/RM_LIBRARY_EXT-aria":[315,640],"el/RM_LIBRARY_EXT-lib-door":[500,640],"el/RM_LIBRARY_EXT-lib-notice":[640,358],"el/RM_LIBRARY_READING-ledger":[640,497],"el/RM_LIBRARY_READING-shelf":[353,640],"el/RM_LIBRARY_READING-to-archive-locked":[499,640],"el/RM_LIBRARY_READING-to-archive-open":[502,640],"el/RM_LIBRARY_SECRET-journal":[640,556],"el/RM_LIBRARY_SECRET-old-record":[498,640],"el/RM_PLAZA-board":[640,610],"el/RM_PLAZA-clock":[640,634],"el/RM_PLAZA-plaza-npc":[301,640],"el/WORLD_MAP-go-gw":[640,424],"el/WORLD_MAP-go-lm":[640,321],"el/WORLD_MAP-go-rm":[640,317],"el/jelly-blue":[337,640],"el/jelly-green":[337,640],"el/jelly-pink":[338,640],"el/jelly-yellow":[330,640],"ending/ending-window-aria":[1280,720],"ending/ending-window":[1280,720],"npc/aria":[564,758],"npc/bella":[625,900],"npc/lulu":[615,786],"npc/noa":[578,772],"npc/oaks":[660,822],"npc/resident1":[605,900],"npc/resident2":[566,900],"npc/sienna":[585,721],"opening/open-0":[1400,788],"opening/open-1":[1400,788],"opening/open-2":[1400,788],"opening/open-3":[1400,788],"page/page-stage1":[1600,900],"page/page-stage2":[1600,900],"page/page-stage3":[1600,900],"page/page-stage4":[1600,900],"page/page-stage5":[1600,900],"puzzle/archive-frame":[628,640],"puzzle/archive-tile-sun":[640,639],"puzzle/archive-tile-tower":[594,640],"puzzle/archive-tile-wave":[499,640],"puzzle/drawer-lock":[640,326],"puzzle/drawer-wheel":[378,640],"puzzle/glass-dawn":[640,633],"puzzle/glass-dusk":[640,634],"puzzle/glass-frame":[639,640],"puzzle/glass-night":[640,639],"puzzle/glass-noon":[640,626],"puzzle/letter-lamp":[572,640],"puzzle/letter-light-evening":[640,634],"puzzle/letter-light-morning":[622,640],"puzzle/letter-light-night":[640,632],"puzzle/letter-light-noon":[624,640],"puzzle/lever-base":[640,386],"puzzle/lever-blue":[235,640],"puzzle/lever-green":[238,640],"puzzle/lever-pink":[238,640],"puzzle/lever-yellow":[237,640],"puzzle/mailbox-clock":[640,599],"puzzle/mailbox-hour":[600,600],"puzzle/mailbox-minute":[600,600],"puzzle/oldrec-page":[622,640],"puzzle/shelf-base":[601,640],"puzzle/shelf-ring1":[629,640],"puzzle/shelf-ring2":[637,640],"puzzle/shelf-ring3":[629,640],"puzzle/shelf-ring4":[617,640],"view/v-archivebox":[1280,720],"view/v-atelier":[1280,720],"view/v-birdhouse":[1280,720],"view/v-board":[1280,720],"view/v-book":[1280,720],"view/v-cloak":[1280,720],"view/v-clock":[1280,720],"view/v-desk":[1280,720],"view/v-display":[1280,720],"view/v-drawer":[1280,720],"view/v-glassart":[1280,720],"view/v-journal":[1280,720],"view/v-ledger":[1280,720],"view/v-letter":[1280,720],"view/v-libnotice":[1280,853],"view/v-mailbox":[1280,720],"view/v-menu":[1280,720],"view/v-mirror":[1280,720],"view/v-oldrec":[1280,720],"view/v-oldthing":[1280,720],"view/v-pier":[1280,720],"view/v-rack":[1280,877],"view/v-record":[1280,720],"view/v-registry":[1280,720],"view/v-shelf":[1280,720],"view/v-shiftlog":[1280,721],"view/v-shopledger":[1280,720],"view/v-sign":[1280,720],"view/v-workbench":[1280,720]};
-  window.EF.ART_MASKS = {"el/GW_HOUSE-gw-resident":"003ffc0003ffffc007fffff01ffffff81ffffff81ffffff80ffffff007ffffe000ffff80007fff0001ffffc007ffffe00ffffff01ffffff83ffffffc7ffffffeffffffffffffffffffffffff7ffffffe7ffffffe1bffffd803ffffc003ffffc003ffffc003fe7fc003fe7fc003fe7f8003fe7f8001fc3f8003fc3fc007fc3fc0","el/GW_HOUSE-registry":"0003c000000ff000003ffc00007ffe00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","el/GW_OAKS-oaks":"0007b000001ffe0000ffff8001ffffc007ffffe00ffffff00ffffff00ffffff007ffffe003ffffc001ffff8003ffffc00ffffff01ffffff83ffffffc7ffffffefffffffe7ffffffeffffffffffffffffffffffff7ffffffe07fffff007ffffe007ffffe007ffffc003ffffc003ffffc001fe7f0001fe7f8007fe7fc007fe7fe0","el/GW_OAKS-old-thing":"0ffffff01ffffff83ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc7ffffffeffffffffffffffffffffffff7fffffff1ffffff81fc003f81f8003f81f8001f83ffffffc3ffffffc3ffffffc3f8003fc7ffffffe7ffffffe7f8001feff0000fe7f0000fe7c00003e7c00003e7c00003e","el/GW_OAKS-shelf-spin":"001ff800007ffe0001ffff0003ffffc007ffffe00ffffff01ffffff03ffffff83ffffffc7ffffffc7ffffffefffffffefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe7ffffffe7ffffffe3ffffffc3ffffffc1ffffff80ffffff007ffffe003ffffc001ffff00007ffe00001ff800","el/GW_SIENNA-cloak":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","el/GW_SIENNA-rack":"3000000c3000000e7000000e3231136c7ffffffe7ffffffe7231192c77339bfe7ffffffe7ffffffe7fffdb2e7fffdb2f7fffdb2f7fffc12e7fffc00e3fffc00e3fffc00e3fffe00e3fffe00c3fffe00c3fffe00c3fffc00c3000000c3000000c3ffffffc3ffffffc7000000e7800001ef800001ffc00003ff800001fc0000003","el/GW_SIENNA-sienna":"000fe800007fff0000ffff8003ffffe007ffffe007fffff01ffffff80ffffff80ffffff81ffffff01ffffffc7ffffffe7ffffffe7fffffffffffffff7ffffffe7ffffffe3ffffffe3ffffffc3ffffffe3ffffffe07fffff007ffffe003ffffe000ffff00001f7c00001f7c00007f7e00007f7e00003ffc00001ffc00001ffc00","el/GW_SIENNA-summer":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","el/GW_SIENNA-workbench-gw":"0007e000000ff000003ffc0003ffffc007ffffc00fffffe01fffffe01fffffe00fffffe01ffffff01ffffff03ffffff83ffffffc7ffffffc7ffffffefffffffeffffffffffffffffffffffff7ffffffe7ffffffe3ffffffc3ffffffc3ffffffc3ffffff83ffffff83ffffff83ffffff83c0000783c00007c3800003c3800003c","el/GW_TOWER-birdhouse":"00018000000ff000002ff400007ffe0003ffffc007ffffe007ffffe00ffffff01ffffff83ffffffc3ffffffc7ffffffeffffffffffffffffffffffffffffffffffffffff7ffffffe7ffffffeffffffffffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe3ffffffc1ffffff81ffffff8007ffe70003ffc000003c000","el/GW_TOWER-shift-log":"0de001c03ffe07f03fff87f80fff87ff0ffffffc3ffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7ffffffe0007e0000007e0000007e0000007e0000007e000003ffe0001ffffc001ffffc003ffffc003ffffc0","el/LM_ATELIER-glass":"001ffc00000ff800001ffc00003ffe0000ffff0001ffffc007ffffe00ffffff00ffffff01ffffff83ffffffc3ffffffc7ffffffe7ffffffe7ffffffeffffffffffffffffffffffff7ffffffe7ffffffe7ffffffe3ffffffc3ffffffc1ffffff80ffffff00fffffe007ffffc001ffff8000ffff00003ffc00000ff0000001c000","el/LM_ATELIER-workbench-lm":"0003c000030ff000071ff800073ffc301ffffff81ffffff81ffffff81ffffff81ffffff81ffffff83ffffffc7ffffffeffffffffffffffffffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffeffffffffffffffff7ffffffe","el/LM_CAFE-jelly":"000000000000000000000000000000000000000010000008101008081818180c38381c1c7c3c3c3e7c7e7e3efe7e7e7ffe7e7e7ffefeff7ffeffff7ffefeff7ffe7e7e7f7c7c7e3e383c3c1c7c3c3c3e7c7c3e3e7c7c3e3e3c3c7c3e383c3c3c7838381c3878181a1810181818183c0818081808100810000000000000000000","el/LM_CAFE-lulu":"001ff800007fff0001ffff8007ffffc00fffffe01fffffe03ffffff03ffffff81ffffff87ffffffc7ffffffc1ffffff87ffffffcfffffffeffffffffffffffff7ffffffeffffffffffffffff7fffffff7ffffffe7ffffffe7ffffffe3ffffffc1ffffff801ffffc0001f7c00001f7c00001f7800000f7800001ffc00001ffc00","el/LM_CAFE-menu":"0003c0000007e000000ff000001ff80001ffff800ffffff01ffffff81ffffff81ffffff83ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc7ffffffc7ffffffe7ffffffe7ffffffe7ffffffe7ffffffeffffffffffffffff0e0180701e0180781ffffff83ffffff83801801c7801801c7001800e7000000e","el/LM_HARBOR-boat":"000060000007e000003fe000000e7000000070000001f8000003f8000007ec00000fec00001fee00003fef00003fef00007fef8000ffefc001ffefc003ffefe003ffeff007ffeff00fffeff81ffffffc1ffffffc3ffffffe7ffff8037ffff007000071ff7ffffffcfffffffcfffffff8fffffff87ffffff03fffffe01fffffc0","el/LM_HARBOR-pier":"000000180000011900000199000011ff00001bdb00031fbf000379ff0023dfff063f1fff667fffff67e3fffb67bffffb663fffdb6e7fffd97fffffd877fffd986ffffd807ffff9807fffd9807fff98807fff9800fffd9800fff99800fff98800fff18000fff18000fff18000fff18000fff00000fff000007ff000001fe00000","el/LM_HARBOR-sign":"0003c0000003c0000007e0000007e00000ffff001ffffff87ffffffeffffffffffffffffffffffffffffffffffffffff7ffffffe1ffffff80003c0000003c0000003c0000003c0000003c0000003c0000003c0000003c0000003c0000003c0000003c0000007e0000007e000007ffe0000ffff0001ffff8001ffff8001ffff80","el/LM_HARBOR-turtle":"000f801c001f803e003fc07e003fe0ff007ff0ff007ff8ff00fff9ff01fffdff01ffffff01ffffff03ffffff03fffffe07fffffc0ffffff80fffffc07fffff80ffffff80ffffffc0ffffffe07fffffe01ffffff03ffffdf03f3ffcf07e07fcf07c01f8707c03f8303003f8300007f0100007e000000fe000000fc000000f0000","el/LM_LIGHTHOUSE-letter":"000000ff00007fff003fffff1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fffffff7fffffff7fffffc07fffe0007ff800007e000000","el/LM_LIGHTHOUSE-mailbox":"0001c000000ff000001ffc0000ffff0003ffffe003ffffc007ffffe00ffffff03ffffffcffffffffffffffff3ffffffc1ffffffc1ffffff81ffffff81ffffff81ffffff81ffffff83ffffffc3ffffffc0007e0000007e0000003c0000003e0000007e0000007e000000ff000000ff000001ff80001ffff8003ffffc003ffffc0","el/LM_LIGHTHOUSE-noa":"000ef000007fff0001ffff8003ffffe007fffff00ffffff007ffffe003ffffe001ffffc000ffff80007ffe0000ffff8003ffffe007fffff00ffffff83ffffffc3ffffffe7ffffffe3ffffffe7ffffffe7ffffffefffffffeffffffff7bffffff33ffffff03fffffe03ff7fc001fe7f8000fc3f0001fc3f8007fc3fe007fc3fe0","el/MAP_GLENWEAVER-m-house":"00000f0000000f0000101f80003fdf80003fff00003fff00007fff8000ffffc000ffffc001ffffe001fffff003fffff007fffff807fffffc0ffffffc0ffffff80ffffff007fffff007fffff007fffff00ffffff01ffffff81ffffffc3ffffffe7ffffffe7ffffffe7ffffffffffffffffffffffffffffffe3ffffff807ffff80","el/MAP_GLENWEAVER-m-oaks":"00e0000001f6007801fff0f807fffef80ffffff80ffffffc3ffffffe3ffffffc7ffffff87ffffff03fffffc007fffffcfffffffefffffffeffffffff7fffffff7ffffffe1ffffff81ffffff83ffffffc1ffffff81ffffff81ffffff01ffffff81ffffff83ffffffc7ffffffe7ffffffeffffffffffffffff7ffffffe07ffffe0","el/MAP_GLENWEAVER-m-sienna":"007800000078000000fc3c000079fe00007fff00007fff00007fff8000ffffc001ffffe001ffffe003fffff007fffff81ffffffc3ffffffcfffffffefffffffefffffffc3ffffffe3fffffff3fffffff3fffffff3ffffffe3fffffff3ffffffe7ffffffc7ffffffe7fffffff7fffffff3ffffffe3ffffffe3ffffffe0401ff00","el/MAP_GLENWEAVER-m-tower":"000e100000fffe0007ffffc00bffffe03bfffff03ffffffc3ffffff87fffffc03fffffe03fffffe03ffffff87ffffffe0ffffffe0fffffff0fffffff0ffffffe3ffffffe7ffffff0fffffff8fffffffc1ffffffc03fffff803fffff003ffffe00ffffff00ffffff83ffffffc7ffffffe7ffffffefffffffe7ffffffe1ffffff0","el/MAP_LUMINARIA-m-atelier":"00018000000180000003c0000003c0000003c000001ff000007ffe0001ffff8003ffffc007ffffe00ffffff00ffffff00ffffff01ffffff81ffffff81ffffff81ffffff83ffffffc3ffffffc7ffffffc7ffffffeffffffff7ffffffe7ffffffc7ffffffefffffffffffffffffffffffe7ffffffe7ffffffe1ffffff801ffff80","el/MAP_LUMINARIA-m-cafe":"00060000000600000007fc00000ffe00000ffe00001fff00007fff8000ffff0001ffff8001ffffe001ffffe003fffff003fffff007fffff807fffff007fffff007fffff00ffffff03ffffffc7ffffffe3ffffffc0ffffff03ffffffc3ffffffc7ffffffe7ffffffe7fffffffffffffffffffffffffffffff7ffffffe0ffffff0","el/MAP_LUMINARIA-m-harbor":"0800001008000010080000101c0000381c0000300800003008000010080000100800001008000010398c3194398c319c39ce719c3ffffffc398c319cffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe38e71c7e38c71c7e38c71c7c38c31c3c30c30c3c30c30c3c30c30c3","el/MAP_LUMINARIA-m-light":"000002000000070000000f8000000fc000000f8000001fc000001fc000001fe000001fc000001fc000001fc000001fc000001fc000001fc000063fc0000f7fe001ffffe00fffffe01fffffe03fffffe03fffffe07fffffe03ffffff03ffffffc7ffffffc7ffffffe7ffffffe7ffffffe7fffffffffffffffffffffffffffffff","el/MAP_ROSEMARY-m-home":"00e0000001e0000001f0000001f0040001e00e0001ffff0001ffff0003ffff8003ffff8007ffffc00fffffe01ffffff01ffffff07ffffff8fffffffcfffffffc7ffffff87ffffff03ffffff03ffffff01ffffff01ffffff03ffffff83ffffffc7ffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffff","el/MAP_ROSEMARY-m-lib":"000180000001800000018000000180000001800001c3c30001c7e38001ffff8001ffff8003ffffc007ffffe00ffffff01ffffff81ffffff81ffffff81ffffff01ffffff81ffffff81ffffff81ffffff83ffffffc3ffffffc7ffffffe7ffffffe7ffffffe7ffffffefffffffeffffffffffffffffffffffffffffffff7ffffffe","el/MAP_ROSEMARY-m-plaza":"000180000001f8000001f80000018000000180000003c0000007c0000007e000000ff000001ff000000ff000001ff800003ffc00003ffc00003ffc0000bffd0001ffff8001ffff8003ffffc003ffffc01bfffff03ffffffc7ffffffe7ffffffe7ffffffc3ffffffc7ffffffc7ffffffe7ffffffefffffffeffffffffffffffff","el/MAP_ROSEMARY-m-shop":"0002f1c00003ffe00007ffc000ffffe000fffff001fffff003fffff003fffff807fffff80ffffffc1ffffffe3fffffff7fffffff7fffffff3ffffffe3ffffffc3ffffffc3ffffffc1ffffffc1ffffffe1ffffffe1ffffffe7ffffffe7ffffffefffffffe7ffffffefffffffffffffffffffffffe7ffffffe7ffffffe0ffffff0","el/RM_BELLA_SHOP-bella":"001ffc0000ffff8003ffffe007fffff01ffffff87ffffffe7ffffffefffffffeffffffffffffffff7ffffffe0ffffff800ffff0001ffff8003ffffc003ffffc003ffffc007ffffe00ffffff01ffffffe1fffffff1fffffff01ffffff007ffe00007e7c00007e7e00007e7c00003e7c00003e7c00007ffe00007ffe00007ffe00","el/RM_BELLA_SHOP-display":"060000003e0000003f8180003f87e0007fc7e0007fcff0003f4ff6803feff7f03fffeff81ff7effc1ffffffe3ffffffe3ffffffe7ffffffe7ffffffeffffffffffffffffffffffff7ffffffe7ffffffe79c7e01e7fe5b7de7ffff7fe7ffffffe7ffffffe7ffffffe7ffffffc7ffffffe7ffffffe7800001e7000001e20000004","el/RM_BELLA_SHOP-ledger-shop":"043e7c000e7ffe001efffe001effff001effff003fffff301effff301effff701ffffff87ffffffefffffffefffffffffffffffffffffffffffffffffffffffffffffffeffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffefffffffffffffffffffffffff000000f","el/RM_HOME-desk":"003c000000260000066700001f4f80003fcfc00c7fdfc01cffdf803c7fcc0038ffc000f87e4ff0f03ffffff83ffffff87ffffffc7ffffffe7ffffffefffffffffffffffffffffffe7ffffffe7ffffffe7ff8003e7ff8003e7ff8003e7ff8003e7ff8003e7ff8003e7ff8003e7ff8003e7ff8003e7ff8003e7ff000067b700006","el/RM_HOME-drawer":"3ffffffc7ffffffefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff8cff39fe003c007e0000007","el/RM_HOME-mirror":"0007e000001ff800003ffc00003ffc00007ffe0000ffff0001ffff8001ffff8003ffffc003ffffc01ffffff81ffffff81ffffff81ffffff81ffffff81ffffff81ffffff81ffffff81ffffff81ffffff81dffffb81cffff381c7ffe381c7ffe381c3ffc381c1ff8781ffffff81ffffff83f0000fc7f0000fef70001eff000000f","el/RM_LIBRARY_ARCHIVE-archive-box":"001ff80001ffff80ffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffefffffffff800001f","el/RM_LIBRARY_ARCHIVE-bookcase":"ffffffff7ffffffe7ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffcfffffffeffffffff","el/RM_LIBRARY_ARCHIVE-fragments":"00ffff0001ffff800ffffff01ffffff01ffffff81ffffff81ffffff83ffffffc3ffffffc3ffffffc3ffffffc7ffffffe7ffffffe7ffffffeffffffffffffffffffffffffffffffffffffffff7ffffffe3ffffffc3ffffffc3ffffffc3ffffffc7c00003e7c00003e3c00003c3800001c3800001c7800003e7800003e7800001e","el/RM_LIBRARY_EXT-aria":"003ffc0000ffff0001ffff8003ffffc007ffffe007ffffe00ffffff00ffffff00ffffff00ffffff007fffff007fffff00ffffff01ffffffc7ffffffeffffffffffffffffffffffffffffffff7ffffffe0ffffff80ffffff00ffffff01ffffff83ffffffc7ffffffeffffffffffffffff07fffff0000ff000001ff800001ff800","el/RM_LIBRARY_EXT-lib-door":"0003c000003ffc0000ffff0001ffff8007ffffe00ffffff01ffffff81ffffff83ffffffc7ffffffeffffffffffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffeffffffffffffffffffffffff7fffffff7fffffff7fffffffffffffffffffffffffffffff","el/RM_LIBRARY_EXT-lib-notice":"00018000000ff00000dffb0001ffff8007ffffc01ffffff87ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffefffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff1c1ff8380003c0000003c0000003c0000003c0000003c000","el/RM_LIBRARY_READING-ledger":"0003c000000ff000001ff81808ffff7c0dfffffe0ffffffe1ffffffe0ffffffc0ffffff80ffffff01ffffff01ffffff83ffffffc7ffffffe7ffffffeffffffffffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe7d1ff8fe7c03c03c3c00003c3c00003c3c03c03c3ffffffc3ffffffc7c00003c3000001c3000000c","el/RM_LIBRARY_READING-shelf":"001ff80001ffff8007ffffe0ffffffffffffffffffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffeffffffff7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffeffffffffffffffffffffffffffffffffffffffff","el/RM_LIBRARY_READING-to-archive-locked":"0003c000003ffc0000ffff0001ffff8007ffffe00ffffff01ffffff83ffffff83ffffffc7ffffffeffffffffffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffeffffffffffffffff7fffffff7ffffffe7ffffffe7ffffffeffffffffffffffffffffffff","el/RM_LIBRARY_READING-to-archive-open":"000bd000003ffc0000ffff0001ffff8007ffffe00ffffff01ff00ff83fe007f83ff00ffc7ff00ffefff00ffffff00ffffff00fff7ff00ffe7ff00ffe7ff00ffe7ff00ffe7ff00ffe7ff00ffe7ff00ffe7ff00ffe7ff00ffe7ff00ffefff00ffffff00fff7ff00fff7ff00fff7ff00fff7ff00fffffe007ffff8001fffe00007f","el/RM_LIBRARY_SECRET-journal":"003ff800003ffc001ffffff83ffffffc3ffffffc7ffffffc7ffffffe7ffffffeffffffffffffffffffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe7e07e07e7e01807e3e00007c7e00007e7c00007e3c00007c3e00007c3e00007c3ffffffc3ffffffc3e00007c3c00003c7000000c3000000c3000000c3000000c","el/RM_LIBRARY_SECRET-old-record":"03fffc0007fffe000fffff00ffffffc0ffffffc07fffffe07fffffe07ffffff07ffffff87ffffffc7ffffffc7ffffffe7fffffff7fffffff03ffffc0003ffc00001ff800001ff800001ff000001ff000001ff000001ff000001ff000001ff000001ff000003ff80000ffff0000ffff0001ffff0003ffffc003ffffc0007801c0","el/RM_PLAZA-board":"040180200c03c0300ffffff00ffffff01ffffff83ffffffc7ffffffeffffffffffffffff7ffffffe7ffffffe7ffffffeffffffff7ffffffe3ffffffe7ffffffc7ffffffe7ffffffefffffffe7ffffffe3ffffffe3ffffffc3ffffffc1ffffff81f07e0f81e0000781c0000381c0000381c0000381c0000381c0000383c00003c","el/RM_PLAZA-clock":"000180000001800000018000000180000003c0000003c000000ff000000ff000000ff000000ff800003ffc00003ffc00003ffc00001ff800001ff800003ff800003ff800003ff800021ff8603ffffffc3ffffffc7ffffffeffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7fffffffffffffff","el/RM_PLAZA-plaza-npc":"003ffe0000ffff8001fffff00ffffffc3fffffff7ffffffffffffffffffffffc7ffffff007ffff8003fff80000fffe00007fff80007fffc001ffffe001ffffe001ffffe001ffffc003ffffe003ffffe007fffff007fffff80ffffff80ffffffc0ffffffc0ffffff81ffffff81ffffffc1ffffffc01ffff80001f7c00003ffc00","el/WORLD_MAP-go-gw":"00034000000ff000001ff800003ff800003ffc00003ffc00003ff800003ff800003ffc00007ffe0001ffff8003ffffc00fffffe00ffffff00ffffffc1ffffffc3ffffffe7ffffffeffffffff7fffffff7ffffffffffffffffffffffffffffffffffffffffffffffffffffffe7ffffffc3ffffff80ffffff003ffffc000fffe00","el/WORLD_MAP-go-lm":"00002000000030000000300000003000000070000000700000007000007c7f0001ff7f8001ffffe007fffff01ffffff01ffffff83ffffffc3ffffffc7ffffffc7ffffffefffffffefffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffffe7ffffffc3ffffff81ffffff00fffffe000ffff80001ff000","el/WORLD_MAP-go-rm":"0000000000002000000030000000300000003000001bf000009fffc001ffffc001ffffc007fffff80ffffff80ffffffc7ffffffc7ffffffefffffffeffffffff7fffffff7ffffffffffffffffffffffffffffffffffffffefffffffeffffffffffffffff7ffffffe3ffffffc1ffffff80fffffe003ffff80007ffe00000fe000","el/jelly-blue":"0000800000018000000180000001800000018000000180000003c0000007e000001ffc0001ffff8007ffffe01ffffff83ffffffc7ffffffeffffffffffffffff7ffffffe1ffffff803ffff8000ffff0001ffff8001feff9019ffffb00073ff00007ffc0007ffb8c0060f1c40040783000063e30000006000000060000000c000","el/jelly-green":"0001800000018000000180000001800000018000000180000003c000000ff000003ffc0003ffffc00fffffe01ffffff03ffffffc7ffffffeffffffffffffffff7ffffffc0ffffff001ffff0001ffff0001ffffb013ffffd031ff3f4000ffbc00006ff8000007f8400007f040031cf6000131e600001380000003000000030000","el/jelly-pink":"0000800000008000000080000000800000008000000180000001c0000007f000001ffc0001ffffc007ffffe00ffffff81ffffffc7ffffffeffffffffffffffff7ffffffe0ffffff801ffff8000ffff8001ffff8013feff8013fcff9003e1fe3000f7ee00063fa3c0063f80600007cc400013e000003070000000300000006000","el/jelly-yellow":"0001800000008000000180000001800000018000000180000003c000000ff000003ffe0003ffffc00ffffff01ffffff83ffffffc7ffffffeffffffffffffffff3ffffffc0fffffe001ffff0001ffff0001efff8019efffa000ff7f3000ff7c0007bf3e00060fc7800601e1800030f3000000f2000001c0000003000000010000"};
+  window.EF.ART_FILES = {"bg/GW_HOUSE":[1280,720],"bg/GW_OAKS":[1280,720],"bg/GW_SIENNA":[1280,720],"bg/GW_TOWER":[1280,722],"bg/LM_ATELIER":[1280,720],"bg/LM_CAFE":[1280,720],"bg/LM_HARBOR":[1280,720],"bg/LM_LIGHTHOUSE":[1280,720],"bg/MAP_GLENWEAVER":[1280,720],"bg/MAP_LUMINARIA":[1280,720],"bg/MAP_ROSEMARY":[1280,720],"bg/RM_BELLA_SHOP":[1280,720],"bg/RM_HOME":[1280,720],"bg/RM_LIBRARY_ARCHIVE":[1280,720],"bg/RM_LIBRARY_EXT":[1280,720],"bg/RM_LIBRARY_READING":[1280,720],"bg/RM_LIBRARY_SECRET":[1280,720],"bg/RM_PLAZA":[1280,720],"bg/WORLD_MAP":[1280,720],"brand/emblem":[575,600],"brand/logo":[900,325],"crack/crack-01":[556,600],"crack/crack-02":[600,80],"crack/crack-03":[600,154],"crack/crack-04":[600,269],"crack/crack-05":[600,221],"crack/crack-06":[600,364],"crack/crack-07":[525,600],"crack/crack-08":[82,600],"crack/crack-09":[600,78],"crack/crack-10":[600,586],"cursor/stage1":[32,32],"cursor/stage2":[32,32],"cursor/stage3":[32,32],"cursor/stage4":[32,32],"cursor/stage5":[32,32],"curtain/curtain-glenweaver":[1400,788],"curtain/curtain-luminaria":[1400,788],"curtain/curtain-rosemary":[1400,788],"curtain/curtain-world":[1400,788],"el/GW_HOUSE-gw-resident":[244,640],"el/GW_HOUSE-registry":[640,596],"el/GW_OAKS-oaks":[346,640],"el/GW_OAKS-old-thing":[476,640],"el/GW_OAKS-shelf-spin":[639,640],"el/GW_SIENNA-cloak":[567,640],"el/GW_SIENNA-rack":[640,402],"el/GW_SIENNA-sienna":[329,640],"el/GW_SIENNA-summer":[573,640],"el/GW_SIENNA-workbench-gw":[640,484],"el/GW_TOWER-birdhouse":[640,387],"el/GW_TOWER-shift-log":[358,640],"el/LM_ATELIER-glass":[568,640],"el/LM_ATELIER-workbench-lm":[640,576],"el/LM_CAFE-jelly":[640,275],"el/LM_CAFE-lulu":[349,640],"el/LM_CAFE-menu":[344,640],"el/LM_HARBOR-boat":[588,640],"el/LM_HARBOR-pier":[640,225],"el/LM_HARBOR-sign":[356,640],"el/LM_HARBOR-turtle":[640,316],"el/LM_LIGHTHOUSE-letter":[640,504],"el/LM_LIGHTHOUSE-mailbox":[276,640],"el/LM_LIGHTHOUSE-noa":[344,640],"el/MAP_GLENWEAVER-m-house":[640,544],"el/MAP_GLENWEAVER-m-oaks":[640,477],"el/MAP_GLENWEAVER-m-sienna":[640,589],"el/MAP_GLENWEAVER-m-tower":[504,640],"el/MAP_LUMINARIA-m-atelier":[594,640],"el/MAP_LUMINARIA-m-cafe":[640,585],"el/MAP_LUMINARIA-m-harbor":[640,213],"el/MAP_LUMINARIA-m-light":[640,610],"el/MAP_ROSEMARY-m-home":[640,629],"el/MAP_ROSEMARY-m-lib":[640,625],"el/MAP_ROSEMARY-m-plaza":[525,640],"el/MAP_ROSEMARY-m-shop":[640,563],"el/RM_BELLA_SHOP-bella":[300,640],"el/RM_BELLA_SHOP-display":[640,471],"el/RM_BELLA_SHOP-ledger-shop":[640,329],"el/RM_HOME-desk":[640,612],"el/RM_HOME-drawer":[640,349],"el/RM_HOME-mirror":[388,640],"el/RM_LIBRARY_ARCHIVE-archive-box":[440,640],"el/RM_LIBRARY_ARCHIVE-bookcase":[218,640],"el/RM_LIBRARY_ARCHIVE-fragments":[640,360],"el/RM_LIBRARY_EXT-aria":[315,640],"el/RM_LIBRARY_EXT-lib-door":[500,640],"el/RM_LIBRARY_EXT-lib-notice":[640,358],"el/RM_LIBRARY_READING-ledger":[640,497],"el/RM_LIBRARY_READING-shelf":[353,640],"el/RM_LIBRARY_READING-to-archive-locked":[499,640],"el/RM_LIBRARY_READING-to-archive-open":[502,640],"el/RM_LIBRARY_SECRET-journal":[640,556],"el/RM_LIBRARY_SECRET-old-record":[498,640],"el/RM_PLAZA-board":[640,610],"el/RM_PLAZA-clock":[640,634],"el/RM_PLAZA-plaza-npc":[301,640],"el/WORLD_MAP-go-gw":[640,424],"el/WORLD_MAP-go-lm":[640,321],"el/WORLD_MAP-go-rm":[640,317],"el/jelly-blue":[337,640],"el/jelly-green":[337,640],"el/jelly-pink":[338,640],"el/jelly-yellow":[330,640],"ending/ending-window-aria":[1280,720],"ending/ending-window":[1280,720],"npc/aria":[564,758],"npc/bella":[625,900],"npc/lulu":[615,786],"npc/noa":[578,772],"npc/oaks":[660,822],"npc/resident1":[605,900],"npc/resident2":[566,900],"npc/sienna":[585,721],"opening/open-0":[1400,788],"opening/open-1":[1400,788],"opening/open-2":[1400,788],"opening/open-3":[1400,788],"page/page-stage1":[1600,900],"page/page-stage2":[1600,900],"page/page-stage3":[1600,900],"page/page-stage4":[1600,900],"page/page-stage5":[1600,900],"puzzle/archive-frame":[628,640],"puzzle/archive-tile-sun":[640,639],"puzzle/archive-tile-tower":[594,640],"puzzle/archive-tile-wave":[499,640],"puzzle/drawer-lock":[640,326],"puzzle/drawer-wheel":[378,640],"puzzle/glass-dawn":[640,633],"puzzle/glass-dusk":[640,634],"puzzle/glass-frame":[639,640],"puzzle/glass-night":[640,639],"puzzle/glass-noon":[640,626],"puzzle/letter-lamp":[572,640],"puzzle/letter-light-evening":[640,634],"puzzle/letter-light-morning":[622,640],"puzzle/letter-light-night":[640,632],"puzzle/letter-light-noon":[624,640],"puzzle/lever-base":[640,386],"puzzle/lever-blue":[235,640],"puzzle/lever-green":[238,640],"puzzle/lever-pink":[238,640],"puzzle/lever-yellow":[237,640],"puzzle/mailbox-clock":[640,599],"puzzle/mailbox-hour":[600,600],"puzzle/mailbox-minute":[600,600],"puzzle/oldrec-page":[622,640],"puzzle/shelf-base":[601,640],"puzzle/shelf-ring1":[629,640],"puzzle/shelf-ring2":[637,640],"puzzle/shelf-ring3":[629,640],"puzzle/shelf-ring4":[617,640],"view/v-archivebox":[1280,720],"view/v-atelier":[1280,720],"view/v-birdhouse":[1280,720],"view/v-board":[1280,720],"view/v-book":[1280,720],"view/v-cloak":[1280,1155],"view/v-clock":[1280,720],"view/v-desk":[1280,720],"view/v-display":[1280,720],"view/v-drawer":[1280,720],"view/v-glassart":[1280,720],"view/v-journal":[1280,720],"view/v-ledger":[1280,721],"view/v-letter":[1280,720],"view/v-libnotice":[1280,853],"view/v-mailbox":[1280,721],"view/v-menu":[1280,720],"view/v-mirror":[1280,720],"view/v-oldrec":[1280,720],"view/v-oldthing":[1280,720],"view/v-pier":[1280,720],"view/v-rack":[1280,877],"view/v-record":[1280,720],"view/v-registry":[1280,720],"view/v-shelf":[1280,720],"view/v-shiftlog":[1280,721],"view/v-shopledger":[1280,721],"view/v-sign":[1280,720],"view/v-workbench":[1280,720]};
+  window.EF.ART_MASKS = {"el/GW_HOUSE-gw-resident":"003ffc0003ffffc007fffff01ffffff81ffffff81ffffff80ffffff007ffffe000ffff80007fff0001ffffc007ffffe00ffffff01ffffff83ffffffc7ffffffeffffffffffffffffffffffff7ffffffe7ffffffe1bffffd803ffffc003ffffc003ffffc003fe7fc003fe7fc003fe7f8003fe7f8001fc3f8003fc3fc007fc3fc0","el/GW_HOUSE-registry":"0003c000000ff000003ffc00007ffe00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","el/GW_OAKS-oaks":"0007b000001ffe0000ffff8001ffffc007ffffe00ffffff00ffffff00ffffff007ffffe003ffffc001ffff8003ffffc00ffffff01ffffff83ffffffc7ffffffefffffffe7ffffffeffffffffffffffffffffffff7ffffffe07fffff007ffffe007ffffe007ffffc003ffffc003ffffc001fe7f0001fe7f8007fe7fc007fe7fe0","el/GW_OAKS-old-thing":"0ffffff01ffffff83ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc7ffffffeffffffffffffffffffffffff7fffffff1ffffff81fc003f81f8003f81f8001f83ffffffc3ffffffc3ffffffc3f8003fc7ffffffe7ffffffe7f8001feff0000fe7f0000fe7c00003e7c00003e7c00003e","el/GW_OAKS-shelf-spin":"001ff800007ffe0001ffff0003ffffc007ffffe00ffffff01ffffff03ffffff83ffffffc7ffffffc7ffffffefffffffefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe7ffffffe7ffffffe3ffffffc3ffffffc1ffffff80ffffff007ffffe003ffffc001ffff00007ffe00001ff800","el/GW_SIENNA-cloak":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","el/GW_SIENNA-rack":"3000000c3000000e7000000e3231136c7ffffffe7ffffffe7231192c77339bfe7ffffffe7ffffffe7fffdb2e7fffdb2f7fffdb2f7fffc12e7fffc00e3fffc00e3fffc00e3fffe00e3fffe00c3fffe00c3fffe00c3fffc00c3000000c3000000c3ffffffc3ffffffc7000000e7800001ef800001ffc00003ff800001fc0000003","el/GW_SIENNA-sienna":"000fe800007fff0000ffff8003ffffe007ffffe007fffff01ffffff80ffffff80ffffff81ffffff01ffffffc7ffffffe7ffffffe7fffffffffffffff7ffffffe7ffffffe3ffffffe3ffffffc3ffffffe3ffffffe07fffff007ffffe003ffffe000ffff00001f7c00001f7c00007f7e00007f7e00003ffc00001ffc00001ffc00","el/GW_SIENNA-summer":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","el/GW_SIENNA-workbench-gw":"0007e000000ff000003ffc0003ffffc007ffffc00fffffe01fffffe01fffffe00fffffe01ffffff01ffffff03ffffff83ffffffc7ffffffc7ffffffefffffffeffffffffffffffffffffffff7ffffffe7ffffffe3ffffffc3ffffffc3ffffffc3ffffff83ffffff83ffffff83ffffff83c0000783c00007c3800003c3800003c","el/GW_TOWER-birdhouse":"00018000000ff000002ff400007ffe0003ffffc007ffffe007ffffe00ffffff01ffffff83ffffffc3ffffffc7ffffffeffffffffffffffffffffffffffffffffffffffff7ffffffe7ffffffeffffffffffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe3ffffffc1ffffff81ffffff8007ffe70003ffc000003c000","el/GW_TOWER-shift-log":"0de001c03ffe07f03fff87f80fff87ff0ffffffc3ffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7ffffffe0007e0000007e0000007e0000007e0000007e000003ffe0001ffffc001ffffc003ffffc003ffffc0","el/LM_ATELIER-glass":"001ffc00000ff800001ffc00003ffe0000ffff0001ffffc007ffffe00ffffff00ffffff01ffffff83ffffffc3ffffffc7ffffffe7ffffffe7ffffffeffffffffffffffffffffffff7ffffffe7ffffffe7ffffffe3ffffffc3ffffffc1ffffff80ffffff00fffffe007ffffc001ffff8000ffff00003ffc00000ff0000001c000","el/LM_ATELIER-workbench-lm":"000180000007e000001ff80003ffffc007ffffe00ffffff81ffffff83ffffffc3ffffffc3ffffffc3ffffffc7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffeffffffffffffffffffffffffffffffffffffffffffffffff7ffffffeffffffffffffffff00018000","el/LM_CAFE-jelly":"000000000000000000000000000000000000000010000008101008081818180c38381c1c7c3c3c3e7c7e7e3efe7e7e7ffe7e7e7ffefeff7ffeffff7ffefeff7ffe7e7e7f7c7c7e3e383c3c1c7c3c3c3e7c7c3e3e7c7c3e3e3c3c7c3e383c3c3c7838381c3878181a1810181818183c0818081808100810000000000000000000","el/LM_CAFE-lulu":"001ff800007fff0001ffff8007ffffc00fffffe01fffffe03ffffff03ffffff81ffffff87ffffffc7ffffffc1ffffff87ffffffcfffffffeffffffffffffffff7ffffffeffffffffffffffff7fffffff7ffffffe7ffffffe7ffffffe3ffffffc1ffffff801ffffc0001f7c00001f7c00001f7800000f7800001ffc00001ffc00","el/LM_CAFE-menu":"0003c0000007e000000ff000001ff80001ffff800ffffff01ffffff81ffffff81ffffff83ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc7ffffffc7ffffffe7ffffffe7ffffffe7ffffffe7ffffffeffffffffffffffff0e0180701e0180781ffffff83ffffff83801801c7801801c7001800e7000000e","el/LM_HARBOR-boat":"000060000007e000003fe000000e7000000070000001f8000003f8000007ec00000fec00001fee00003fef00003fef00007fef8000ffefc001ffefc003ffefe003ffeff007ffeff00fffeff81ffffffc1ffffffc3ffffffe7ffff8037ffff007000071ff7ffffffcfffffffcfffffff8fffffff87ffffff03fffffe01fffffc0","el/LM_HARBOR-pier":"000000180000011900000199000011ff00001bdb00031fbf000379ff0023dfff063f1fff667fffff67e3fffb67bffffb663fffdb6e7fffd97fffffd877fffd986ffffd807ffff9807fffd9807fff98807fff9800fffd9800fff99800fff98800fff18000fff18000fff18000fff18000fff00000fff000007ff000001fe00000","el/LM_HARBOR-sign":"0003c0000003c0000007e0000007e00000ffff001ffffff87ffffffeffffffffffffffffffffffffffffffffffffffff7ffffffe1ffffff80003c0000003c0000003c0000003c0000003c0000003c0000003c0000003c0000003c0000003c0000003c0000007e0000007e000007ffe0000ffff0001ffff8001ffff8001ffff80","el/LM_HARBOR-turtle":"000f801c001f803e003fc07e003fe0ff007ff0ff007ff8ff00fff9ff01fffdff01ffffff01ffffff03ffffff03fffffe07fffffc0ffffff80fffffc07fffff80ffffff80ffffffc0ffffffe07fffffe01ffffff03ffffdf03f3ffcf07e07fcf07c01f8707c03f8303003f8300007f0100007e000000fe000000fc000000f0000","el/LM_LIGHTHOUSE-letter":"000000ff00007fff003fffff1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fffffff7fffffff7fffffc07fffe0007ff800007e000000","el/LM_LIGHTHOUSE-mailbox":"0001c000000ff000001ffc0000ffff0003ffffe003ffffc007ffffe00ffffff03ffffffcffffffffffffffff3ffffffc1ffffffc1ffffff81ffffff81ffffff81ffffff81ffffff83ffffffc3ffffffc0007e0000007e0000003c0000003e0000007e0000007e000000ff000000ff000001ff80001ffff8003ffffc003ffffc0","el/LM_LIGHTHOUSE-noa":"000ef000007fff0001ffff8003ffffe007fffff00ffffff007ffffe003ffffe001ffffc000ffff80007ffe0000ffff8003ffffe007fffff00ffffff83ffffffc3ffffffe7ffffffe3ffffffe7ffffffe7ffffffefffffffeffffffff7bffffff33ffffff03fffffe03ff7fc001fe7f8000fc3f0001fc3f8007fc3fe007fc3fe0","el/MAP_GLENWEAVER-m-house":"00000f0000000f0000101f80003fdf80003fff00003fff00007fff8000ffffc000ffffc001ffffe001fffff003fffff007fffff807fffffc0ffffffc0ffffff80ffffff007fffff007fffff007fffff00ffffff01ffffff81ffffffc3ffffffe7ffffffe7ffffffe7ffffffffffffffffffffffffffffffe3ffffff807ffff80","el/MAP_GLENWEAVER-m-oaks":"00e0000001f6007801fff0f807fffef80ffffff80ffffffc3ffffffe3ffffffc7ffffff87ffffff03fffffc007fffffcfffffffefffffffeffffffff7fffffff7ffffffe1ffffff81ffffff83ffffffc1ffffff81ffffff81ffffff01ffffff81ffffff83ffffffc7ffffffe7ffffffeffffffffffffffff7ffffffe07ffffe0","el/MAP_GLENWEAVER-m-sienna":"007800000078000000fc3c000079fe00007fff00007fff00007fff8000ffffc001ffffe001ffffe003fffff007fffff81ffffffc3ffffffcfffffffefffffffefffffffc3ffffffe3fffffff3fffffff3fffffff3ffffffe3fffffff3ffffffe7ffffffc7ffffffe7fffffff7fffffff3ffffffe3ffffffe3ffffffe0401ff00","el/MAP_GLENWEAVER-m-tower":"000e100000fffe0007ffffc00bffffe03bfffff03ffffffc3ffffff87fffffc03fffffe03fffffe03ffffff87ffffffe0ffffffe0fffffff0fffffff0ffffffe3ffffffe7ffffff0fffffff8fffffffc1ffffffc03fffff803fffff003ffffe00ffffff00ffffff83ffffffc7ffffffe7ffffffefffffffe7ffffffe1ffffff0","el/MAP_LUMINARIA-m-atelier":"00018000000180000003c0000003c0000003c000001ff000007ffe0001ffff8003ffffc007ffffe00ffffff00ffffff00ffffff01ffffff81ffffff81ffffff81ffffff83ffffffc3ffffffc7ffffffc7ffffffeffffffff7ffffffe7ffffffc7ffffffefffffffffffffffffffffffe7ffffffe7ffffffe1ffffff801ffff80","el/MAP_LUMINARIA-m-cafe":"00060000000600000007fc00000ffe00000ffe00001fff00007fff8000ffff0001ffff8001ffffe001ffffe003fffff003fffff007fffff807fffff007fffff007fffff00ffffff03ffffffc7ffffffe3ffffffc0ffffff03ffffffc3ffffffc7ffffffe7ffffffe7fffffffffffffffffffffffffffffff7ffffffe0ffffff0","el/MAP_LUMINARIA-m-harbor":"0800001008000010080000101c0000381c0000300800003008000010080000100800001008000010398c3194398c319c39ce719c3ffffffc398c319cffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe38e71c7e38c71c7e38c71c7c38c31c3c30c30c3c30c30c3c30c30c3","el/MAP_LUMINARIA-m-light":"000002000000070000000f8000000fc000000f8000001fc000001fc000001fe000001fc000001fc000001fc000001fc000001fc000001fc000063fc0000f7fe001ffffe00fffffe01fffffe03fffffe03fffffe07fffffe03ffffff03ffffffc7ffffffc7ffffffe7ffffffe7ffffffe7fffffffffffffffffffffffffffffff","el/MAP_ROSEMARY-m-home":"00e0000001e0000001f0000001f0040001e00e0001ffff0001ffff0003ffff8003ffff8007ffffc00fffffe01ffffff01ffffff07ffffff8fffffffcfffffffc7ffffff87ffffff03ffffff03ffffff01ffffff01ffffff03ffffff83ffffffc7ffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffff","el/MAP_ROSEMARY-m-lib":"000180000001800000018000000180000001800001c3c30001c7e38001ffff8001ffff8003ffffc007ffffe00ffffff01ffffff81ffffff81ffffff81ffffff01ffffff81ffffff81ffffff81ffffff83ffffffc3ffffffc7ffffffe7ffffffe7ffffffe7ffffffefffffffeffffffffffffffffffffffffffffffff7ffffffe","el/MAP_ROSEMARY-m-plaza":"000180000001f8000001f80000018000000180000003c0000007c0000007e000000ff000001ff000000ff000001ff800003ffc00003ffc00003ffc0000bffd0001ffff8001ffff8003ffffc003ffffc01bfffff03ffffffc7ffffffe7ffffffe7ffffffc3ffffffc7ffffffc7ffffffe7ffffffefffffffeffffffffffffffff","el/MAP_ROSEMARY-m-shop":"0002f1c00003ffe00007ffc000ffffe000fffff001fffff003fffff003fffff807fffff80ffffffc1ffffffe3fffffff7fffffff7fffffff3ffffffe3ffffffc3ffffffc3ffffffc1ffffffc1ffffffe1ffffffe1ffffffe7ffffffe7ffffffefffffffe7ffffffefffffffffffffffffffffffe7ffffffe7ffffffe0ffffff0","el/RM_BELLA_SHOP-bella":"001ffc0000ffff8003ffffe007fffff01ffffff87ffffffe7ffffffefffffffeffffffffffffffff7ffffffe0ffffff800ffff0001ffff8003ffffc003ffffc003ffffc007ffffe00ffffff01ffffffe1fffffff1fffffff01ffffff007ffe00007e7c00007e7e00007e7c00003e7c00003e7c00007ffe00007ffe00007ffe00","el/RM_BELLA_SHOP-display":"060000003e0000003f8180003f87e0007fc7e0007fcff0003f4ff6803feff7f03fffeff81ff7effc1ffffffe3ffffffe3ffffffe7ffffffe7ffffffeffffffffffffffffffffffff7ffffffe7ffffffe79c7e01e7fe5b7de7ffff7fe7ffffffe7ffffffe7ffffffe7ffffffc7ffffffe7ffffffe7800001e7000001e20000004","el/RM_BELLA_SHOP-ledger-shop":"043e7c000e7ffe001efffe001effff001effff003fffff301effff301effff701ffffff87ffffffefffffffefffffffffffffffffffffffffffffffffffffffffffffffeffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffefffffffffffffffffffffffff000000f","el/RM_HOME-desk":"003c000000260000066700001f4f80003fcfc00c7fdfc01cffdf803c7fcc0038ffc000f87e4ff0f03ffffff83ffffff87ffffffc7ffffffe7ffffffefffffffffffffffffffffffe7ffffffe7ffffffe7ff8003e7ff8003e7ff8003e7ff8003e7ff8003e7ff8003e7ff8003e7ff8003e7ff8003e7ff8003e7ff000067b700006","el/RM_HOME-drawer":"3ffffffc7ffffffefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff8cff39fe003c007e0000007","el/RM_HOME-mirror":"0007e000001ff800003ffc00003ffc00007ffe0000ffff0001ffff8001ffff8003ffffc003ffffc01ffffff81ffffff81ffffff81ffffff81ffffff81ffffff81ffffff81ffffff81ffffff81ffffff81dffffb81cffff381c7ffe381c7ffe381c3ffc381c1ff8781ffffff81ffffff83f0000fc7f0000fef70001eff000000f","el/RM_LIBRARY_ARCHIVE-archive-box":"001ff80001ffff80ffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffefffffffff800001f","el/RM_LIBRARY_ARCHIVE-bookcase":"ffffffff7ffffffe7ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc3ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffc7ffffffcfffffffeffffffff","el/RM_LIBRARY_ARCHIVE-fragments":"00ffff0001ffff800ffffff01ffffff01ffffff81ffffff81ffffff83ffffffc3ffffffc3ffffffc3ffffffc7ffffffe7ffffffe7ffffffeffffffffffffffffffffffffffffffffffffffff7ffffffe3ffffffc3ffffffc3ffffffc3ffffffc7c00003e7c00003e3c00003c3800001c3800001c7800003e7800003e7800001e","el/RM_LIBRARY_EXT-aria":"003ffc0000ffff0001ffff8003ffffc007ffffe007ffffe00ffffff00ffffff00ffffff00ffffff007fffff007fffff00ffffff01ffffffc7ffffffeffffffffffffffffffffffffffffffff7ffffffe0ffffff80ffffff00ffffff01ffffff83ffffffc7ffffffeffffffffffffffff07fffff0000ff000001ff800001ff800","el/RM_LIBRARY_EXT-lib-door":"0003c000003ffc0000ffff0001ffff8007ffffe00ffffff01ffffff81ffffff83ffffffc7ffffffeffffffffffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffeffffffffffffffffffffffff7fffffff7fffffff7fffffffffffffffffffffffffffffff","el/RM_LIBRARY_EXT-lib-notice":"00018000000ff00000dffb0001ffff8007ffffc01ffffff87ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffefffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff1c1ff8380003c0000003c0000003c0000003c0000003c000","el/RM_LIBRARY_READING-ledger":"0003c000000ff000001ff81808ffff7c0dfffffe0ffffffe1ffffffe0ffffffc0ffffff80ffffff01ffffff01ffffff83ffffffc7ffffffe7ffffffeffffffffffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe7d1ff8fe7c03c03c3c00003c3c00003c3c03c03c3ffffffc3ffffffc7c00003c3000001c3000000c","el/RM_LIBRARY_READING-shelf":"001ff80001ffff8007ffffe0ffffffffffffffffffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffeffffffff7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffeffffffffffffffffffffffffffffffffffffffff","el/RM_LIBRARY_READING-to-archive-locked":"0003c000003ffc0000ffff0001ffff8007ffffe00ffffff01ffffff83ffffff83ffffffc7ffffffeffffffffffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffeffffffffffffffff7fffffff7ffffffe7ffffffe7ffffffeffffffffffffffffffffffff","el/RM_LIBRARY_READING-to-archive-open":"000bd000003ffc0000ffff0001ffff8007ffffe00ffffff01ff00ff83fe007f83ff00ffc7ff00ffefff00ffffff00ffffff00fff7ff00ffe7ff00ffe7ff00ffe7ff00ffe7ff00ffe7ff00ffe7ff00ffe7ff00ffe7ff00ffe7ff00ffefff00ffffff00fff7ff00fff7ff00fff7ff00fff7ff00fffffe007ffff8001fffe00007f","el/RM_LIBRARY_SECRET-journal":"003ff800003ffc001ffffff83ffffffc3ffffffc7ffffffc7ffffffe7ffffffeffffffffffffffffffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe7e07e07e7e01807e3e00007c7e00007e7c00007e3c00007c3e00007c3e00007c3ffffffc3ffffffc3e00007c3c00003c7000000c3000000c3000000c3000000c","el/RM_LIBRARY_SECRET-old-record":"03fffc0007fffe000fffff00ffffffc0ffffffc07fffffe07fffffe07ffffff07ffffff87ffffffc7ffffffc7ffffffe7fffffff7fffffff03ffffc0003ffc00001ff800001ff800001ff000001ff000001ff000001ff000001ff000001ff000001ff000003ff80000ffff0000ffff0001ffff0003ffffc003ffffc0007801c0","el/RM_PLAZA-board":"040180200c03c0300ffffff00ffffff01ffffff83ffffffc7ffffffeffffffffffffffff7ffffffe7ffffffe7ffffffeffffffff7ffffffe3ffffffe7ffffffc7ffffffe7ffffffefffffffe7ffffffe3ffffffe3ffffffc3ffffffc1ffffff81f07e0f81e0000781c0000381c0000381c0000381c0000381c0000383c00003c","el/RM_PLAZA-clock":"000180000001800000018000000180000003c0000003c000000ff000000ff000000ff000000ff800003ffc00003ffc00003ffc00001ff800001ff800003ff800003ff800003ff800021ff8603ffffffc3ffffffc7ffffffeffffffffffffffff7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7ffffffe7fffffffffffffff","el/RM_PLAZA-plaza-npc":"003ffe0000ffff8001fffff00ffffffc3fffffff7ffffffffffffffffffffffc7ffffff007ffff8003fff80000fffe00007fff80007fffc001ffffe001ffffe001ffffe001ffffc003ffffe003ffffe007fffff007fffff80ffffff80ffffffc0ffffffc0ffffff81ffffff81ffffffc1ffffffc01ffff80001f7c00003ffc00","el/WORLD_MAP-go-gw":"00034000000ff000001ff800003ff800003ffc00003ffc00003ff800003ff800003ffc00007ffe0001ffff8003ffffc00fffffe00ffffff00ffffffc1ffffffc3ffffffe7ffffffeffffffff7fffffff7ffffffffffffffffffffffffffffffffffffffffffffffffffffffe7ffffffc3ffffff80ffffff003ffffc000fffe00","el/WORLD_MAP-go-lm":"00002000000030000000300000003000000070000000700000007000007c7f0001ff7f8001ffffe007fffff01ffffff01ffffff83ffffffc3ffffffc7ffffffc7ffffffefffffffefffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffffe7ffffffc3ffffff81ffffff00fffffe000ffff80001ff000","el/WORLD_MAP-go-rm":"0000000000002000000030000000300000003000001bf000009fffc001ffffc001ffffc007fffff80ffffff80ffffffc7ffffffc7ffffffefffffffeffffffff7fffffff7ffffffffffffffffffffffffffffffffffffffefffffffeffffffffffffffff7ffffffe3ffffffc1ffffff80fffffe003ffff80007ffe00000fe000","el/jelly-blue":"0000800000018000000180000001800000018000000180000003c0000007e000001ffc0001ffff8007ffffe01ffffff83ffffffc7ffffffeffffffffffffffff7ffffffe1ffffff803ffff8000ffff0001ffff8001feff9019ffffb00073ff00007ffc0007ffb8c0060f1c40040783000063e30000006000000060000000c000","el/jelly-green":"0001800000018000000180000001800000018000000180000003c000000ff000003ffc0003ffffc00fffffe01ffffff03ffffffc7ffffffeffffffffffffffff7ffffffc0ffffff001ffff0001ffff0001ffffb013ffffd031ff3f4000ffbc00006ff8000007f8400007f040031cf6000131e600001380000003000000030000","el/jelly-pink":"0000800000008000000080000000800000008000000180000001c0000007f000001ffc0001ffffc007ffffe00ffffff81ffffffc7ffffffeffffffffffffffff7ffffffe0ffffff801ffff8000ffff8001ffff8013feff8013fcff9003e1fe3000f7ee00063fa3c0063f80600007cc400013e000003070000000300000006000","el/jelly-yellow":"0001800000008000000180000001800000018000000180000003c000000ff000003ffe0003ffffc00ffffff01ffffff83ffffffc7ffffffeffffffffffffffff3ffffffc0fffffe001ffff0001ffff0001efff8019efffa000ff7f3000ff7c0007bf3e00060fc7800601e1800030f3000000f2000001c0000003000000010000"};
 })();
 
 </script>
@@ -1806,11 +1868,11 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
 
     // ===== 루미나리아 ===== (카페 왼쪽 · 등대 가운데)
     MAP_LUMINARIA: { el: {
-      'm-cafe': [305, 600, 340], 'm-atelier': [600, 565, 280], 'm-light': { at: [905, 585, 440], z: 2 }, 'm-harbor': [1035, 470, 100] } },
+      'm-cafe': [305, 600, 340], 'm-atelier': [600, 565, 280], 'm-light': [1005, 575, 430], 'm-harbor': { at: [760, 650, 115], z: 2 } } }, // 항구는 앞쪽(잘 보이게) · 등대는 오른쪽
     LM_LIGHTHOUSE: { el: {   // 우편함 왼쪽 · 노아 가운데 · 편지는 계산대 위에 비스듬히
       mailbox: [300, 625, 300], noa: [580, 640, 370], letter: { at: [985, 474, 78], rot: -14 } } },
     LM_ATELIER: { el: {      // 유리 작품은 왼쪽 창틀 위에 · 작업대는 바닥 가운데
-      glass: [320, 548, 250], 'workbench-lm': [790, 648, 255] } },
+      glass: [320, 548, 250], 'workbench-lm': [810, 560, 250] } }, // 작업대 = 맞추기 전의 창문 유리
     LM_CAFE: { el: {         // 메뉴판은 루루 왼쪽
       menu: [245, 682, 270], lulu: [470, 598, 330], jelly: [880, 285, 190] } }, // 메뉴판은 왼쪽 앞 · 루루는 의자에 걸리지 않게 뒤로
     LM_HARBOR: {
@@ -2137,7 +2199,7 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
     // 큰 커튼: 그림 창보다 양옆 7%, 위로 버튼 줄까지 덮는다
     const big = document.querySelector('.big-curtain');
     if (big) { const W = wrap.offsetWidth, H = wrap.offsetHeight;
-      Object.assign(big.style, { left: (wrap.offsetLeft - W * .07) + 'px', top: (wrap.offsetTop - H * .1) + 'px', width: W * 1.14 + 'px', height: H * 1.1 + 'px' }); }
+      Object.assign(big.style, { left: (wrap.offsetLeft - W * .07) + 'px', top: (wrap.offsetTop - H * .1) + 'px', width: W * 1.14 + 'px', height: H * 1.2 + 'px' }); }
   };
 
   // 뒤로: 한 단계 위 장면(장소 → 마을 지도 → 월드맵)으로
@@ -2226,7 +2288,7 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
       b.style.cssText = `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`;
       if (ae && ae.z) b.style.zIndex = ae.z; // 다른 요소보다 앞에
       b.dataset.id = hp.id;
-      if ((sc.kind === 'world' || sc.kind === 'map') && hp.kind === 'move') b.append(h('span', 'hs-name' + (['m-tower', 'm-plaza', 'm-light'].includes(hp.id) ? ' below' : ''), hp.label)); // 월드맵 마을 · 마을 지도 건물 이름표(마우스를 올릴 때)
+      if ((sc.kind === 'world' || sc.kind === 'map') && hp.kind === 'move') b.append(h('span', 'hs-name' + (['m-tower', 'm-plaza', 'm-light', 'go-gw'].includes(hp.id) ? ' below' : ''), hp.label)); // 월드맵 마을 · 마을 지도 건물 이름표(마우스를 올릴 때)
       if (elImg) {
         const im = h('img', 'el-img'); im.src = elImg; im.alt = hp.label; im.draggable = false; b.append(im); b.classList.add('has-el');
         b.dataset.art = 'el/' + (spec_name || '');
@@ -2783,8 +2845,20 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
     card.append(area, msg, hint, actions); sc.append(card);
 
     const fails = () => EF.state.fails[pid] || 0;
+    // 힌트: 오답 3번부터 1차(위치) · [다음 힌트]를 누르면 2차(읽는 법). 문자열 하나면 그것만.
+    const hints = [].concat(p.hint || []);
+    EF.state.hintLv = EF.state.hintLv || {};
     const showHint = () => {
-      if (fails() >= EF.HINT_AFTER && p.hint) { hint.textContent = '힌트 · ' + p.hint; hint.classList.add('on'); }
+      if (fails() < EF.HINT_AFTER || !hints.length) return;
+      const lv = Math.min(hints.length, Math.max(1, EF.state.hintLv[pid] || 1));
+      hint.innerHTML = '';
+      hints.slice(0, lv).forEach((t, i) => hint.append(h('div', 'ph-line', (hints.length > 1 ? `힌트 ${i + 1} · ` : '힌트 · ') + t)));
+      if (lv < hints.length) {
+        const more = h('button', 'btn small ph-more', '다음 힌트');
+        more.onclick = () => { EF.state.hintLv[pid] = lv + 1; showHint(); };
+        hint.append(more);
+      }
+      hint.classList.add('on');
     };
     const close = solved => {
       sc.remove(); UI.dismiss = null; UI.dismissEscOnly = false;
@@ -2886,6 +2960,28 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
     } else v.rows.forEach(r => sheet.append(h('p', 'd-line', r || ' ')));
     if (v.foot) sheet.append(h('div', 'd-foot', v.foot));
     box.append(sheet);
+    return box;
+  };
+
+  // 글 쪽지: '## 제목' · '*작은 글' · '---' 구분선 · 나머지는 문단
+  R.note = v => {
+    const box = h('div', 'cv-note' + (v.center ? ' center' : '') + (v.cols2 ? ' cols2' : '') + (v.small ? ' small' : ''));
+    const sheet = h('div', 'n-sheet');
+    v.lines.forEach(l => {
+      if (l === '---') sheet.append(h('hr', 'n-rule'));
+      else if (l.startsWith('## ')) sheet.append(h('div', 'n-title', l.slice(3)));
+      else if (l.startsWith('*')) sheet.append(h('div', 'n-small', l.slice(1)));
+      else sheet.append(h('p', 'n-line', l));
+    });
+    box.append(sheet);
+    return box;
+  };
+
+  // 여러 글 쪽지를 정해진 자리에 (at: [x, y, w, h], 그림 창 기준)
+  R.multi = v => {
+    const box = h('div', 'cv-multi');
+    v.parts.forEach(pt => { const n = R.note(Object.assign({ center: true }, pt)); n.classList.add('mini');
+      Object.assign(n.style, { position: 'absolute', left: pt.at[0] + 'px', top: pt.at[1] + 'px', width: pt.at[2] + 'px', height: pt.at[3] + 'px' }); box.append(n); });
     return box;
   };
 
@@ -3061,6 +3157,15 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
     }
     cu.append(content);
     if (hasImg) { cu.classList.add('has-img'); cu.append(EF.blurBg()); } // 흐린 장면 배경(뒤에 깔림)
+    // 해설 문장: 클로즈업 아래쪽에 종이 띠로 (EF.VIEW_DESC)
+    const desc = id && EF.VIEW_DESC && EF.VIEW_DESC[id];
+    if (desc) {
+      // 그림(과 얹은 글)을 조금 줄여 위로 올리고, 아래 빈자리에 해설 문장 (그림이 가려지지 않게)
+      const inner = h('div', 'cu-inner');
+      [...cu.children].filter(c => !c.classList.contains('cu-blur') && !c.classList.contains('edge-back')).forEach(c => inner.append(c));
+      cu.prepend(inner); cu.classList.add('with-desc');
+      cu.append(h('div', 'cu-desc', desc));
+    }
     // 돌아가기: 장면과 같은 하단 띠 + ▼
     const back = h('div', 'edge-back'); back.append(h('div', 'edge-arrow'));
     cu.append(back);
@@ -3772,7 +3877,7 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
     // 지금 누를 수 없는 버튼(클로즈업 · 대화 · 퍼즐 · 안내 창이 열려 있을 때)은 색을 빼서 꺼진 것처럼 보이게 한다
     const sync = () => {
       const off = !!(UI.busy || UI.dismiss);
-      [reset, help, map].forEach(b => { b.classList.toggle('off', off); b.disabled = off; b.setAttribute('aria-disabled', off); });
+      bar.querySelectorAll('.stag').forEach(b => { b.classList.toggle('off', off); b.disabled = off; b.setAttribute('aria-disabled', off); });
     };
     setInterval(sync, 150); sync();
     const wrap = document.getElementById('stagewrap'); wrap.parentNode.insertBefore(bar, wrap);
@@ -3788,6 +3893,85 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
   };
   // 처음 막이 열렸을 때 안내 쪽지
   UI.onCurtainOpen = function () { if (UI.guideBar) UI.guideBar.bar.classList.remove('pre'); if (!seen.welcome) { seen.welcome = true; openGuide(); } };
+})();
+
+</script>
+<script>
+/* 힌트 버튼 (그림 창 위 오른쪽)
+   지금 무엇을 안 해서 막혔는지 → 다음에 갈 곳(위치)과 할 일(행동)을 알려 준다.
+   STEPS 는 해답지(docs/WALKTHROUGH.md) 순서. done: 끝났는지 · stage: 몇 단계부터 할 수 있는지.
+   문장은 아래 STEPS 의 where / what 에서 고친다. */
+(function () {
+  const EF = window.EF, UI = EF.UI, h = EF.h;
+  const S = () => EF.state;
+  const ev = id => () => !!S().evidence[id];
+  const seen = (v, or) => () => !!(S().seen && S().seen[v]) || (or ? or() : false);
+  // where = 1차 힌트(위치) · what = 2차 힌트(행동)
+  const STEPS = [
+    { stage: 1, done: seen('v-sign', () => !!S().solved['P-DRAWER']), where: '루미나리아의 항구에서 단서를 찾아보자.', what: '항구 표지판에 적힌 배의 입항 시각을 확인하자. 클로버의 집 서랍을 여는 열쇠가 된다.' },
+    { stage: 1, done: ev('R-02'), where: '클로버의 집에서 잠긴 곳을 살펴보자.', what: '서랍을 열려면 루미나리아 항구 표지판의 입항 시각이 필요하다.' },
+    { stage: 1, done: ev('R-01'), where: '로즈메리 광장으로 가 보자.', what: '시계탑의 시계를 눌러 바늘을 살펴보자.' },
+    { stage: 1, done: ev('R-03'), where: '로즈메리의 벨라 잡화점으로 가 보자.', what: '가게의 장부를 눌러 날짜를 확인하자.' },
+    { stage: 1, done: ev('LIB-BLOCK'), where: '로즈메리 도서관 앞으로 가 보자.', what: '출입 안내문을 읽거나 도서관 문을 눌러 보자.' },
+    { stage: 2, done: ev('R-04'), where: '로즈메리 광장으로 가 보자.', what: '게시판에 붙은 공지를 살펴보자.' },
+    { stage: 2, done: ev('R-05'), where: '로즈메리 도서관 열람실로 가 보자.', what: '대출 장부와 글렌위버 마을 주택의 주민 명부를 비교하자.' },
+    { stage: 2, done: seen('v-book', () => !!S().evidence['R-07']), where: '로즈메리 도서관 열람실로 가 보자.', what: '책장의 「나이테 읽는 법」을 읽어 두자. 나중에 만물상에서 쓰인다.' },
+    { stage: 2, done: ev('C-02'), where: '루미나리아의 루루 카페로 가 보자.', what: '천장의 해파리 조명이 켜지는 순서를 지켜보자.' },
+    { stage: 2, done: ev('C-01'), where: '글렌위버의 새집 탑으로 가 보자.', what: '받침대 위 교대 기록을 살펴보자.' },
+    { stage: 2, done: ev('R-06'), where: '글렌위버의 새집 탑으로 가 보자.', what: '루루의 카페에서 해파리 조명이 켜지는 순서를 확인하고 레버를 당기자.' },
+    { stage: 3, done: ev('R-07'), where: '글렌위버의 만물상으로 가 보자.', what: '광장 시계와 도서관 책장의 나이테 해설을 확인하자.' },
+    { stage: 3, done: seen('v-cloak', () => !!S().evidence['R-10']), where: '시에나의 공방으로 가 보자.', what: '벽에 걸린 망토 도안을 살펴보자. 자료 보관실의 기록 조각과 이어진다.' },
+    { stage: 3, done: ev('R-08'), where: '시에나의 공방으로 가 보자.', what: '작업대 위 망토의 바느질 자국과 바늘을 살펴보자.' },
+    { stage: 3, done: ev('R-09'), where: '루미나리아 우체국 등대로 가 보자.', what: '벨라의 잡화점 장부에서 우편 마차 도착 시각을 확인하자.' },
+    { stage: 3, done: ev('R-10'), where: '도서관 자료 보관실로 가 보자.', what: '시에나 공방의 망토 도안을 보고 기록 조각을 맞추자.' },
+    { stage: 3, done: ev('C-03'), where: '도서관 비밀 기록실로 가 보자.', what: '기록 조각을 맞춘 뒤 나타난 문으로 들어가 관찰일지를 읽어 보자.' },
+    { stage: 4, done: ev('R-11'), where: '도서관 비밀 기록실로 가 보자.', what: '광장 게시판, 공방 작업대, 우편함에서 기호와 개수를 확인하자.' },
+    { stage: 4, done: ev('R-12'), where: '루미나리아 우체국 등대에서 확인할 것이 남아 있다.', what: '자료 보관실의 복원된 기록을 오른쪽부터 읽고 등대 신호를 보내자.' },
+    { stage: 4, done: () => !!S().flags.ariaConfronted, where: '로즈메리 도서관 앞으로 가 보자.', what: '아리아에게 말을 걸어 보자.' },
+    { stage: 4, done: ev('R-13'), where: '루미나리아 아틀리에로 가 보자.', what: '새집 탑 교대 기록을 참고해 유리 조각을 맞추자. 새벽부터 시계 방향으로, ▲ 는 새의 머리 방향으로.' }
+  ];
+  EF.HINT_STEPS = STEPS;
+  EF.nextHint = function () {
+    if (EF.isEnded && EF.isEnded()) return null;
+    const stg = EF.getStage();
+    return STEPS.find(s => s.stage <= stg && !s.done()) || null;
+  };
+
+  // 클로즈업을 본 적이 있는지 기록 (힌트 판단용)
+  const sv = UI.showView;
+  UI.showView = function (it) { const st = S(); st.seen = st.seen || {}; if (typeof it.view === 'string') st.seen[it.view] = true; return sv.apply(this, arguments); };
+
+  function openHint() {
+    if (UI.busy || UI.dismiss) return;
+    UI.busy = true;
+    const step = EF.nextHint();
+    const sc = h('div', 'scrim dim guide-scrim'), card = h('div', 'guide hint-card');
+    card.append(h('h3', '', '힌트'));
+    const ok = h('button', 'btn primary', '알겠어요'), nav = h('div', 'g-nav');
+    if (step) {
+      // 1차: 위치만 · [더 자세히]를 누르면 2차: 행동
+      const body = h('div', 'g-body hint-what', step.what); body.style.display = 'none';
+      const more = h('button', 'btn', '더 자세히');
+      more.onclick = () => { body.style.display = ''; more.remove(); };
+      card.append(h('div', 'hint-where', '📍 ' + step.where), body);
+      nav.append(more, ok);
+    } else { card.append(h('div', 'g-body', '지금은 더 찾을 것이 없어요.')); nav.append(h('span'), ok); }
+    card.append(nav);
+    sc.append(card); UI.stage.append(sc);
+    const close = () => { sc.remove(); UI.dismiss = null; UI.busy = false; };
+    ok.onclick = close; UI.dismiss = close;
+  }
+  EF.Guide && (EF.Guide.hint = openHint);
+
+  // 버튼: 처음부터 · 도움말 · 월드맵 줄의 반대편(오른쪽 위)
+  const init = UI.initGuide;
+  UI.initGuide = function () {
+    init.apply(this, arguments);
+    const bar = UI.guideBar && UI.guideBar.bar; if (!bar) return;
+    const b = h('button', 'stag hint', '힌트'); b.title = '지금 무엇을 해야 할지 알려 줘요';
+    b.onclick = e => { e.stopPropagation(); openHint(); };
+    bar.append(b);
+  };
 })();
 
 </script>

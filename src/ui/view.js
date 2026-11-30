@@ -98,7 +98,7 @@
     // 큰 커튼: 그림 창보다 양옆 7%, 위로 버튼 줄까지 덮는다
     const big = document.querySelector('.big-curtain');
     if (big) { const W = wrap.offsetWidth, H = wrap.offsetHeight;
-      Object.assign(big.style, { left: (wrap.offsetLeft - W * .07) + 'px', top: (wrap.offsetTop - H * .1) + 'px', width: W * 1.14 + 'px', height: H * 1.1 + 'px' }); }
+      Object.assign(big.style, { left: (wrap.offsetLeft - W * .07) + 'px', top: (wrap.offsetTop - H * .1) + 'px', width: W * 1.14 + 'px', height: H * 1.2 + 'px' }); }
   };
 
   // 뒤로: 한 단계 위 장면(장소 → 마을 지도 → 월드맵)으로
@@ -187,7 +187,7 @@
       b.style.cssText = `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`;
       if (ae && ae.z) b.style.zIndex = ae.z; // 다른 요소보다 앞에
       b.dataset.id = hp.id;
-      if ((sc.kind === 'world' || sc.kind === 'map') && hp.kind === 'move') b.append(h('span', 'hs-name' + (['m-tower', 'm-plaza', 'm-light'].includes(hp.id) ? ' below' : ''), hp.label)); // 월드맵 마을 · 마을 지도 건물 이름표(마우스를 올릴 때)
+      if ((sc.kind === 'world' || sc.kind === 'map') && hp.kind === 'move') b.append(h('span', 'hs-name' + (['m-tower', 'm-plaza', 'm-light', 'go-gw'].includes(hp.id) ? ' below' : ''), hp.label)); // 월드맵 마을 · 마을 지도 건물 이름표(마우스를 올릴 때)
       if (elImg) {
         const im = h('img', 'el-img'); im.src = elImg; im.alt = hp.label; im.draggable = false; b.append(im); b.classList.add('has-el');
         b.dataset.art = 'el/' + (spec_name || '');

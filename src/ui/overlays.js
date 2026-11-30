@@ -102,8 +102,20 @@
     card.append(area, msg, hint, actions); sc.append(card);
 
     const fails = () => EF.state.fails[pid] || 0;
+    // 힌트: 오답 3번부터 1차(위치) · [다음 힌트]를 누르면 2차(읽는 법). 문자열 하나면 그것만.
+    const hints = [].concat(p.hint || []);
+    EF.state.hintLv = EF.state.hintLv || {};
     const showHint = () => {
-      if (fails() >= EF.HINT_AFTER && p.hint) { hint.textContent = '힌트 · ' + p.hint; hint.classList.add('on'); }
+      if (fails() < EF.HINT_AFTER || !hints.length) return;
+      const lv = Math.min(hints.length, Math.max(1, EF.state.hintLv[pid] || 1));
+      hint.innerHTML = '';
+      hints.slice(0, lv).forEach((t, i) => hint.append(h('div', 'ph-line', (hints.length > 1 ? `힌트 ${i + 1} · ` : '힌트 · ') + t)));
+      if (lv < hints.length) {
+        const more = h('button', 'btn small ph-more', '다음 힌트');
+        more.onclick = () => { EF.state.hintLv[pid] = lv + 1; showHint(); };
+        hint.append(more);
+      }
+      hint.classList.add('on');
     };
     const close = solved => {
       sc.remove(); UI.dismiss = null; UI.dismissEscOnly = false;

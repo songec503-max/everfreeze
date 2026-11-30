@@ -920,3 +920,42 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
 .pa-lever{position:absolute;width:11.3%;height:51.1%;top:20.6%;transform:translateX(-50%);transform-origin:50% 50%}
 .pa-lever img{width:100%;height:100%;display:block}
 .pa-lever.down{top:41.9%;transform:translateX(-50%) scaleY(-1);filter:none}
+/* 월드맵 지도 커튼: 기둥이 창 밖으로 나가고 커튼 자락 · 장식이 크게 보이도록 더 크게 */
+body[data-village="world"] #stage .curtain-img{inset:-12% -6.5% -2.5% -6.5%}
+/* 힌트 버튼: 위 버튼 줄의 오른쪽 끝 */
+.stage-tags .stag.hint{margin-left:auto}
+.stag.hint::before{background:#c9a24a}
+.hint-card{width:640px}
+.hint-where{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--frame-dk);margin:4px 0 10px}
+.hint-card .g-body{min-height:0}
+/* 퍼즐 2단계 힌트 */
+.phint .ph-line{margin:2px 0}
+.phint .ph-more{margin-top:6px}
+/* 글 쪽지 (빈 종이 그림 위에 얹는 글) */
+.cv-note{display:flex;align-items:flex-start;justify-content:flex-start;overflow:auto}
+.cv-note .n-sheet{width:100%;font-family:var(--serif);color:#3e2c22;line-height:1.55;padding:6px 14px}
+.cv-note.center .n-sheet{text-align:center}
+.cv-note.cols2 .n-sheet{column-count:2;column-gap:44px}
+.cv-note .n-title{font-size:24px;font-weight:700;color:#6b3b2e;margin:6px 0 4px;break-after:avoid}
+.cv-note .n-line{font-size:19px;margin:2px 0}
+.cv-note .n-small{font-size:16px;color:#7a6050;margin-top:8px}
+.cv-note .n-rule{border:0;border-top:1px dashed rgba(107,59,46,.45);margin:10px 0}
+.cv-note.small .n-line{font-size:16px}
+.cv-note.small .n-title{font-size:21px}
+.cv-pins .pin-note .pn-text{white-space:pre-line;font-family:var(--serif)}
+/* 클로즈업 해설 문장 (아래쪽 종이 띠) */
+.cu-desc{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);max-width:86%;z-index:5;padding:12px 26px;
+  font-family:var(--serif);font-size:22px;line-height:1.5;color:var(--ink);text-align:center;
+  background:#fffaf0;box-shadow:0 1px 0 var(--paper-edge),3px 4px 0 #ece0c8,0 10px 22px rgba(30,20,10,.35);border-left:6px solid var(--frame);
+  animation:descIn .35s ease-out}
+@keyframes descIn{from{opacity:0;transform:translate(-50%,10px)}}
+.cv-note.cols2 .n-rule{break-after:column;border:0;margin:0;height:0} /* 두 쪽짜리: 구분선에서 다음 쪽으로 */
+.cv-note.cols2 .n-sheet{column-gap:90px}
+.cv-multi{position:relative;width:100%;height:100%}
+.cv-note.mini .n-title{font-size:19px}
+.cv-note.mini .n-line{font-size:15px;line-height:1.45}
+.cv-note.mini .n-sheet{padding:2px 6px}
+/* 해설 문장이 있는 클로즈업: 그림은 위 80%, 문장은 아래 */
+.closeup.with-desc .cu-inner{position:absolute;inset:0;transform:scale(.8);transform-origin:50% 2%;display:flex}
+.closeup.with-desc .cu-inner>.cv-pic,.closeup.with-desc .cu-inner>[class^="cv-"]{flex:1}
+.closeup.with-desc .cu-desc{bottom:70px;max-width:80%;font-size:20px;padding:10px 24px}
