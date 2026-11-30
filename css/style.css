@@ -902,3 +902,21 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
   font-family:var(--serif);font-size:30px;font-weight:700;color:#5a3b2a;background:#fffaf0;padding:6px 20px;border-radius:4px;
   box-shadow:0 0 0 2px #c9a86a,3px 4px 0 rgba(60,40,20,.3);transition:opacity .18s,transform .18s;z-index:5}
 #stage .hs.hov .hs-name,#stage .hs:hover .hs-name{opacity:1;transform:translate(-50%,-100%) scale(1)}
+
+/* ===== 피드백 2 ===== */
+/* 당긴 레버: 막대가 홈 위쪽에서 아래로 내려오고 공이 맨 아래 (그림을 뒤집어 아래로) */
+.pa-lever.down{transform:translateY(42%) scale(.814,-.814);filter:none}
+/* 기록 조각: 마우스를 올려도 조각 그림이 그대로 (흰 배경으로 덮이지 않게) */
+.stile.pic.movable:hover{background-color:transparent;filter:brightness(1.06)}
+/* 키가 큰 건물(새집 탑 · 시계탑 · 등대)은 이름표를 건물 아래에 */
+#stage .hs .hs-name.below{top:auto;bottom:-8px;transform:translate(-50%,100%) scale(.9)}
+#stage .hs.hov .hs-name.below,#stage .hs:hover .hs-name.below{transform:translate(-50%,100%) scale(1)}
+/* 마을 커튼을 조금 더 크게: 위쪽 빈 하늘이 보이지 않게 (가장자리는 그림 창 밖으로 잘림) */
+#stage .curtain-img{inset:-7% -3% -3% -3%}
+/* 새집 레버: 바탕 그림 비율 그대로, 레버는 각 홈에 정확히 (보내 주신 그림 기준)
+   세운 레버: 공이 홈 위쪽 · 당긴 레버: 막대 윗끝이 홈 안(41%), 공 아래 끝이 바탕의 93% */
+.pa-levdev{width:600px;height:362px}
+.pa-levrow{inset:0;top:0;height:100%;display:block}
+.pa-lever{position:absolute;width:11.3%;height:51.1%;top:20.6%;transform:translateX(-50%);transform-origin:50% 50%}
+.pa-lever img{width:100%;height:100%;display:block}
+.pa-lever.down{top:41.9%;transform:translateX(-50%) scaleY(-1);filter:none}

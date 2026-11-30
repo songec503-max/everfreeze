@@ -138,8 +138,7 @@
       : EF.BG_IMAGES.includes(bgId) ? `url(assets/bg/${bgId}.png) center/cover no-repeat, ` : '';
     // 마을 커튼 그림 (있으면 CSS 커튼 대신 이 그림이 무대 틀이 된다)
     const ck = 'curtain/' + EF.curtainFor(sc), hasCurtain = EF.artHas(ck);
-    const bigWorld = sc.kind === 'world' && EF.artHas('opening/open-2'); // 월드맵은 큰 시작 커튼이 틀이 된다
-    curtainEl.style.backgroundImage = hasCurtain && !bigWorld ? `url(${EF.artSrc(ck)})` : '';
+    curtainEl.style.backgroundImage = hasCurtain ? `url(${EF.artSrc(ck)})` : ''; // 월드맵도 지도 커튼
     if (UI.bigCurtainRest) UI.bigCurtainRest();
     document.body.classList.toggle('has-curtain', hasCurtain);
     // 장식 (누를 수 없는 그림)
@@ -188,7 +187,7 @@
       b.style.cssText = `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`;
       if (ae && ae.z) b.style.zIndex = ae.z; // 다른 요소보다 앞에
       b.dataset.id = hp.id;
-      if ((sc.kind === 'world' || sc.kind === 'map') && hp.kind === 'move') b.append(h('span', 'hs-name', hp.label)); // 월드맵 마을 · 마을 지도 건물 이름표(마우스를 올릴 때)
+      if ((sc.kind === 'world' || sc.kind === 'map') && hp.kind === 'move') b.append(h('span', 'hs-name' + (['m-tower', 'm-plaza', 'm-light'].includes(hp.id) ? ' below' : ''), hp.label)); // 월드맵 마을 · 마을 지도 건물 이름표(마우스를 올릴 때)
       if (elImg) {
         const im = h('img', 'el-img'); im.src = elImg; im.alt = hp.label; im.draggable = false; b.append(im); b.classList.add('has-el');
         b.dataset.art = 'el/' + (spec_name || '');

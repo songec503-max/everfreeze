@@ -44,8 +44,7 @@
       // 월드맵이면 묶인 커튼(open-2)이 큰 틀로 남고, 마을에서는 사라진다
       UI.bigCurtainRest = () => {
         if (!big || C.state !== 'play' || C.busy) return;
-        const world = EF.SCENES[EF.state.scene].kind === 'world';
-        frameImg.src = frames[2]; big.classList.toggle('hide', !world); document.body.classList.toggle('big-world', world);
+        big.classList.add('hide'); document.body.classList.remove('big-world'); // 열린 뒤에는 큰 커튼을 걷는다(지도 · 마을은 각자의 커튼)
       };
       // 그림 창 안에 대화 · 퍼즐 · 안내 창이 열리면 큰 커튼을 그림 창 뒤로 (창이 가려지지 않게)
       new MutationObserver(() => document.body.classList.toggle('ovl', !!stage.querySelector('.scrim, .closeup')))
@@ -66,7 +65,7 @@
       op.classList.remove('closed'); op.classList.add('opening');
       if (frames) {
         big.classList.remove('hide'); if (bigLogo) bigLogo.classList.add('gone');
-        const world = EF.SCENES[EF.state.scene].kind === 'world', last = world ? 2 : 3;
+        const world = false, last = 3;
         for (let i = 1; i <= last; i++) { await wait(step); frameImg.src = frames[i]; op.classList.remove('shut'); }
         await wait(step); if (!world) big.classList.add('hide'); document.body.classList.toggle('big-world', world);
       }
