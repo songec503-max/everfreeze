@@ -8,13 +8,14 @@
 (function () {
   const EF = window.EF, UI = EF.UI, h = EF.h;
 
+  // 무대 뒤 작품 3개 (작업물이 오면 body 만 바꾸면 된다)
   const PAGES = [
-    { id: 'novel', tab: '그래픽노블',
-      body: '<div class="ph-frame tall"><b>그래픽노블</b><span>이 자리에 EVERFREEZE 그래픽노블이 들어올 예정입니다.</span></div>' },
-    { id: 'artbook', tab: '아트북',
+    { id: 'artbook', tab: '아트북', desc: '세 마을과 인물들을 그린 설정 그림 모음',
       body: '<div class="ph-grid">' + ['캐릭터', '환경', '랜드마크', '키 비주얼'].map(t => `<div class="ph-frame"><b>${t}</b><span>아트북 이미지가 들어올 예정입니다.</span></div>`).join('') + '</div>' },
-    { id: 'video', tab: '영상',
-      body: '<div class="ph-frame wide"><b>영상</b><span>이 자리에 EVERFREEZE 영상이 들어올 예정입니다.</span></div>' }
+    { id: 'novel', tab: '그래픽노블', desc: '봄 3일 이전, 클로버와 아리아의 이야기',
+      body: '<div class="ph-frame tall"><b>그래픽노블</b><span>이 자리에 EVERFREEZE 그래픽노블이 들어올 예정입니다.</span></div>' },
+    { id: 'trailer', tab: '트레일러', desc: 'EVERFREEZE 소개 영상',
+      body: '<div class="ph-frame wide"><b>트레일러</b><span>이 자리에 EVERFREEZE 트레일러 영상이 들어올 예정입니다.</span></div>' }
   ];
 
   const T = { open: 1500, close: 1300, rise: 750 }; // 애니메이션 시간(ms)
@@ -97,56 +98,51 @@
     addEventListener('scroll', onScroll, { passive: true });
 
     // ---- 무대 뒤 구역 (장소 설명 칸 아래) ----
+    // 처음엔 '무대 뒤로 들어가기' 버튼만 → 누르면 커튼이 걷히며 무대 뒤 배경과 작품 버튼 3개
+    // → 작품 버튼을 누르면 상세 보기 창(닫기 버튼으로 돌아옴)
+    // 그림: assets/backstage/enter · bg · card · detail · close (없으면 종이 느낌 CSS 로 대신 그린다)
     const site = document.getElementById('site'), foot = document.getElementById('foot');
-    const sec = h('section', 'backstage'); sec.id = 'backstage';
-    const head = h('div', 'bs-head');
-    head.append(h('div', 'bs-title', '무대 뒤'), h('div', 'bs-sub', '게임 속에서는 보이지 않는 이야기'));
-    // 한 단계: 닫힌 무대 뒤 문(표). 누르면 책자가 펼쳐진다
-    const gate = h('button', 'bs-gate');
-    gate.innerHTML = '<span class="gate-txt">무대 뒤로 들어가기</span><small>그래픽노블 · 아트북 · 영상</small>';
-    const book = h('div', 'program');
-    const tabs = h('div', 'pg-tabs'), sheet = h('div', 'pg-sheet');
-    const leaves = PAGES.map((p, i) => {
-      const lf = h('div', 'pg-leaf');
-      lf.innerHTML = `<div class="pg-head"><h3>${p.tab}</h3><span class="pg-no">${i + 1} / ${PAGES.length}</span></div><div class="pg-body">${p.body}</div>`;
-      const nx = h('div', 'pg-corner next'), pv = h('div', 'pg-corner prev');
-      nx.title = '다음 쪽'; pv.title = '앞 쪽';
-      nx.onclick = () => go(i + 1); pv.onclick = () => go(i - 1);
-      if (i < PAGES.length - 1) lf.append(nx);
-      if (i > 0) lf.append(pv);
-      sheet.append(lf);
-      const t = h('button', 'pg-tab', p.tab); t.onclick = () => go(i); tabs.append(t);
-      return lf;
+    const art = k => (EF.artHas('backstage/' + k) ? `url(${EF.artSrc('backstage/' + k)})` : '');
+    const sec = h('section', 'backstage bs2'); sec.id = 'backstage';
+    const gate = h('button', 'bs-enter'); gate.setAttribute('aria-label', '무대 뒤로 들어가기');
+    if (art('enter')) { gate.style.backgroundImage = art('enter'); gate.classList.add('img'); }
+    else gate.textContent = '무대 뒤로 들어가기';
+    const room = h('div', 'bs-room'); if (art('bg')) { room.style.backgroundImage = art('bg'); room.classList.add('img'); }
+    const cards = h('div', 'bs-cards');
+    const detail = h('div', 'bs-detail'), dPanel = h('div', 'bd-panel'), dMain = h('div', 'bd-main'), dCap = h('div', 'bd-cap');
+    const close = h('button', 'bd-close'); close.setAttribute('aria-label', '닫기');
+    if (art('close')) { close.style.backgroundImage = art('close'); close.classList.add('img'); } else close.textContent = '✕';
+    if (art('detail')) { dPanel.style.backgroundImage = art('detail'); dPanel.classList.add('img'); }
+    dPanel.append(dMain, dCap, close); detail.append(dPanel);
+    PAGES.forEach(p => {
+      const c = h('button', 'bs-card'); c.dataset.id = p.id;
+      if (art('card')) { c.style.backgroundImage = art('card'); c.classList.add('img'); }
+      c.append(h('span', 'bc-tab', p.tab), h('span', 'bc-in', p.desc));
+      c.onclick = () => {
+        dMain.innerHTML = p.body; dCap.innerHTML = `<b>${p.tab}</b><span>${p.desc}</span>`;
+        room.classList.add('detail-on');
+      };
+      cards.append(c);
     });
-    const shut = h('button', 'pg-shut', '책자 덮기');
-    book.append(tabs, sheet, shut);
-    sec.append(head, gate, book);
+    close.onclick = () => room.classList.remove('detail-on');
+    detail.onclick = e => { if (e.target === detail) room.classList.remove('detail-on'); };
+    room.append(cards, detail);
+    sec.append(gate, room);
     site.insertBefore(sec, foot);
 
-    let cur = 0;
-    function go(i) {
-      if (i < 0 || i >= PAGES.length || i === cur) return;
-      const d = i > cur ? 1 : -1, from = leaves[cur], to = leaves[i];
-      from.classList.remove('on', 'in-back'); from.classList.add(d > 0 ? 'turn-away' : 'slide-away');
-      setTimeout(() => from.classList.remove('turn-away', 'slide-away'), 800);
-      to.classList.remove('turn-away', 'slide-away'); to.classList.add('on'); if (d < 0) to.classList.add('in-back');
-      cur = i;
-      [...tabs.children].forEach((t, j) => t.classList.toggle('on', j === i));
-    }
-    leaves[0].classList.add('on'); tabs.children[0].classList.add('on');
-    // 무대 뒤로 들어갈 때도 커튼이 걷히며 책자가 드러난다 (시작 커튼 그림 open-0~3 을 그대로 쓴다)
+    // 무대 뒤로 들어갈 때 커튼이 걷히며 배경이 드러난다 (시작 커튼 그림 open-0~3 을 그대로 쓴다)
     gate.onclick = async () => {
       if (sec.classList.contains('open')) return;
       sec.classList.add('open');
       const fr = [0, 1, 2, 3].map(i => 'opening/open-' + i);
+      setTimeout(() => room.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
       if (fr.every(k => EF.artHas(k))) {
-        const cv = h('div', 'bs-curtain'), im = h('img'); im.src = EF.artSrc(fr[0]); im.alt = ''; cv.append(im); book.append(cv);
-        book.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        await wait(700);
+        const cv = h('div', 'bs-curtain'), im = h('img'); im.src = EF.artSrc(fr[0]); im.alt = ''; cv.append(im); room.append(cv);
+        await wait(800);
         for (let i = 1; i < fr.length; i++) { im.src = EF.artSrc(fr[i]); cv.style.background = 'none'; await wait(T.open / 5); }
         cv.classList.add('gone'); await wait(400); cv.remove();
-      } else setTimeout(() => book.scrollIntoView({ behavior: 'smooth', block: 'center' }), 350);
+      }
     };
-    shut.onclick = () => sec.classList.remove('open');
+    addEventListener('keydown', e => { if (e.key === 'Escape' && room.classList.contains('detail-on')) room.classList.remove('detail-on'); });
   };
 })();
