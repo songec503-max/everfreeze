@@ -368,9 +368,9 @@
   const baseSlide = PZ.slide, baseGlass = PZ.glass;
   PZ.slide = function (p, area, api) {
     const ok = baseSlide(p, area, api);
-    if (!p.rows.every(r => has(TILE[r.key])) || !has('archive-frame')) return ok;
+    if (!p.rows.every(r => has(TILE[r.key])) ) return ok;
     const grid = area.querySelector('.slidegrid'); if (!grid) return ok;
-    grid.classList.add('pz-art'); grid.style.backgroundImage = `url(${src('archive-frame')})`;
+    grid.classList.add('pz-art', 'wood'); // 뒤 배경은 그림 대신 나무색
     const paint = () => grid.querySelectorAll('.stile:not(.empty)').forEach(t => {
       const r = p.rows.find(x => x.icon === t.textContent || x.name === t.title);
       if (r) { t.style.backgroundImage = `url(${src(TILE[r.key])})`; t.classList.add('pic'); }
@@ -380,9 +380,9 @@
   };
   PZ.glass = function (p, area, api) {
     const ok = baseGlass(p, area, api);
-    if (!p.pieces.every(x => has(GLASS[x.key])) || !has('glass-frame')) return ok;
+    if (!p.pieces.every(x => has(GLASS[x.key])) ) return ok;
     const grid = area.querySelector('.glassgrid'); if (!grid) return ok;
-    grid.classList.add('pz-art'); grid.style.backgroundImage = `url(${src('glass-frame')})`;
+    grid.classList.add('pz-art', 'wood'); // 뒤 배경은 그림 대신 나무색
     const paint = () => grid.querySelectorAll('.gpiece').forEach(g => {
       const pc = p.pieces.find(x => x.name === (g.querySelector('.gname') || {}).textContent);
       if (pc) { g.style.background = `url(${src(GLASS[pc.key])}) center/cover`; g.classList.add('pic'); }
