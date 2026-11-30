@@ -112,7 +112,7 @@
 /* 그림 미리 불러오기: 지금 장소에서 갈 수 있는 곳의 그림을 먼저, 그다음 나머지를 한가할 때 하나씩.
    (들어가는 순간 그림이 늦게 뜨는 것을 막는다) */
 (function () {
-  const EF = window.EF, done = new Set(), queue = [];
+  const EF = window.EF, done = new Set(), queue = [], loaded = new Set();
   let busy = false;
   const keysOf = id => {
     const sc = EF.SCENES[id]; if (!sc) return [];
@@ -134,7 +134,7 @@
     if (done.has(k)) return pump();
     busy = true; done.add(k);
     const im = new Image(); im.decoding = 'async';
-    im.onload = im.onerror = () => { busy = false; (window.requestIdleCallback || (f => setTimeout(f, 30)))(pump); };
+    im.onload = im.onerror = () => { loaded.add(k); busy = false; (window.requestIdleCallback || (f => setTimeout(f, 30)))(pump); };
     im.src = EF.artSrc(k);
   };
   const push = (ks, front) => { ks = ks.filter(k => !done.has(k)); if (front) queue.unshift(...ks); else queue.push(...ks); pump(); };
@@ -143,6 +143,19 @@
     const next = [];
     for (const sc of Object.values(EF.SCENES)) if (sc.parent === id) next.push(...keysOf(sc.id));
     push(keysOf(id).concat(next), true);
+  };
+  // 장면 그림(배경 · 커튼 · 물건)이 다 왔는지, 아니면 한꺼번에 불러 두고 다 오면 cb (최대 1.5초 기다림)
+  const sceneKeys = id => keysOf(id).filter(k => /^(bg|curtain|el)\//.test(k));
+  EF.sceneReady = id => sceneKeys(id).every(k => loaded.has(k));
+  EF.loadScene = (id, cb) => {
+    const ks = sceneKeys(id).filter(k => !loaded.has(k));
+    let left = ks.length, fired = false;
+    const fin = () => { if (!fired) { fired = true; cb(); } };
+    if (!left) return fin();
+    setTimeout(fin, 1500);
+    ks.forEach(k => { const im = new Image(); im.decoding = 'async';
+      im.onload = im.onerror = () => { loaded.add(k); done.add(k); if (--left === 0) (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(fin); };
+      im.src = EF.artSrc(k); });
   };
   // 처음: 월드맵 · 마을 지도부터, 그다음 모든 장소를 천천히
   EF.preloadAll = () => {

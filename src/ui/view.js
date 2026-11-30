@@ -119,6 +119,13 @@
   };
 
   UI.render = function (fromHistory) {
+    // 그림이 아직 안 왔으면 다 올 때까지(최대 1.5초) 지금 화면을 그대로 두었다가 한 번에 바꾼다
+    if (!firstRender && EF.sceneReady && !EF.sceneReady(EF.state.scene)) {
+      const want = EF.state.scene, tok = UI._loadTok = (UI._loadTok || 0) + 1;
+      document.body.classList.add('loading-scene');
+      EF.loadScene(want, () => { if (tok !== UI._loadTok) return; document.body.classList.remove('loading-scene'); UI.render(fromHistory); });
+      return;
+    }
     const st = EF.state, sc = EF.SCENES[st.scene], stg = EF.getStage();
     UI.visited[sc.id] = true;
     if (!fromHistory && location.hash !== '#' + sc.id) {
