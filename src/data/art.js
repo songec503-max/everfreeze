@@ -53,7 +53,8 @@
 
     // ===== 루미나리아 ===== (카페 왼쪽 · 등대 가운데)
     MAP_LUMINARIA: { el: {
-      'm-cafe': [305, 600, 340], 'm-atelier': [600, 565, 280], 'm-light': [1005, 575, 430], 'm-harbor': { at: [760, 650, 115], z: 2 } } }, // 항구는 앞쪽(잘 보이게) · 등대는 오른쪽
+      // 왼쪽부터 아틀리에 · 카페 · 등대, 항구는 등대 앞쪽에 조금 오른쪽으로
+      'm-atelier': [180, 555, 270], 'm-cafe': [515, 545, 265], 'm-light': [900, 540, 430], 'm-harbor': { at: [1110, 640, 105], z: 2 } } },
     LM_LIGHTHOUSE: { el: {   // 우편함 왼쪽 · 노아 가운데 · 편지는 계산대 위에 비스듬히
       mailbox: [300, 625, 300], noa: [580, 640, 370], letter: { at: [985, 474, 78], rot: -14 } } },
     LM_ATELIER: { el: {      // 유리 작품은 왼쪽 창틀 위에 · 작업대는 바닥 가운데
@@ -105,5 +106,49 @@
       const ft = document.getElementById('foot'); if (ft && !ft.querySelector('.emblem')) ft.prepend(mk(emb, 'emblem foot'));
       const bs = document.querySelector('.bs-head'); if (bs && !bs.querySelector('.emblem')) bs.prepend(mk(emb, 'emblem bs'));
     }
+  };
+})();
+
+/* 그림 미리 불러오기: 지금 장소에서 갈 수 있는 곳의 그림을 먼저, 그다음 나머지를 한가할 때 하나씩.
+   (들어가는 순간 그림이 늦게 뜨는 것을 막는다) */
+(function () {
+  const EF = window.EF, done = new Set(), queue = [];
+  let busy = false;
+  const keysOf = id => {
+    const sc = EF.SCENES[id]; if (!sc) return [];
+    const a = EF.ART[id] || {}, ks = ['bg/' + id, 'curtain/' + EF.curtainFor(sc)];
+    for (const [hid, e] of Object.entries(a.el || {})) {
+      if (Array.isArray(e)) ks.push(`el/${id}-${hid}`);
+      else { if (e.img) ks.push('el/' + e.img); else if (e.at) ks.push(`el/${id}-${hid}`); if (e.alt) ks.push('el/' + e.alt.img); }
+    }
+    (a.deco || []).forEach(d => ks.push('el/' + d.img));
+    // 이 장소에서 볼 수 있는 클로즈업 · 인물 그림
+    for (const hp of sc.hotspots || []) {
+      if (hp.npc) ks.push('npc/' + hp.npc);
+      for (const r of hp.rules || []) for (const x of [].concat(r.do || [])) if (typeof x.view === 'string') ks.push('view/' + x.view);
+    }
+    return ks.filter(k => EF.artHas(k));
+  };
+  const pump = () => {
+    if (busy) return; const k = queue.shift(); if (!k) return;
+    if (done.has(k)) return pump();
+    busy = true; done.add(k);
+    const im = new Image(); im.decoding = 'async';
+    im.onload = im.onerror = () => { busy = false; (window.requestIdleCallback || (f => setTimeout(f, 30)))(pump); };
+    im.src = EF.artSrc(k);
+  };
+  const push = (ks, front) => { ks = ks.filter(k => !done.has(k)); if (front) queue.unshift(...ks); else queue.push(...ks); pump(); };
+  // 장면이 바뀔 때: 다음에 갈 수 있는 곳(아래 장소들)을 먼저
+  EF.preloadAround = id => {
+    const next = [];
+    for (const sc of Object.values(EF.SCENES)) if (sc.parent === id) next.push(...keysOf(sc.id));
+    push(keysOf(id).concat(next), true);
+  };
+  // 처음: 월드맵 · 마을 지도부터, 그다음 모든 장소를 천천히
+  EF.preloadAll = () => {
+    push(['opening/open-1', 'opening/open-2', 'opening/open-3', 'brand/logo'].filter(k => EF.artHas(k)), true);
+    for (const id of ['WORLD_MAP', 'MAP_ROSEMARY', 'MAP_GLENWEAVER', 'MAP_LUMINARIA']) push(keysOf(id));
+    for (const id of Object.keys(EF.SCENES)) push(keysOf(id));
+    for (const k of Object.keys(EF.ART_FILES)) if (/^(puzzle|page|crack|ending)\//.test(k)) push([k]);
   };
 })();
