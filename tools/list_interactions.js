@@ -61,6 +61,7 @@ for (const [id, p] of Object.entries(EF.PUZZLES)) w(`- **${p.title}** \`${id}\`:
 w('\n## 사이트 전체에서 뜨는 것\n');
 w('- 💡 처음 한 번만 뜨는 짧은 안내 (src/ui/guide.js `TIPS`): 흔들림 · 퍼즐 · 단계가 오를 때');
 w('- 📖 안내 쪽지 4장 (src/ui/guide.js `PAGES`) · [도움말] 버튼으로 다시 보기 · [처음부터] 확인 창');
+w('- 📍 [힌트] 버튼(오른쪽 위): 지금 해야 할 다음 일의 위치 · 행동 (src/ui/hints.js `STEPS`, 22단계)');
 w(`- 🔔 단계가 오를 때 문구: "${EF.TEXT.site.stageNotice}"`);
 w('- 🪟 엔딩: 창문 · 아리아 · 강제 초기화 (src/ui/glitch.js `G.finale`)');
 w('\n## 단서 이름 · 설명 (수첩용, 지금 화면에는 안 보임 · "(임시)" 표시가 붙어 있음)\n');

@@ -922,3 +922,9 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
 .pa-lever.down{top:41.9%;transform:translateX(-50%) scaleY(-1);filter:none}
 /* 월드맵 지도 커튼: 기둥이 창 밖으로 나가고 커튼 자락 · 장식이 크게 보이도록 더 크게 */
 body[data-village="world"] #stage .curtain-img{inset:-12% -6.5% -2.5% -6.5%}
+/* 힌트 버튼: 위 버튼 줄의 오른쪽 끝 */
+.stage-tags .stag.hint{margin-left:auto}
+.stag.hint::before{background:#c9a24a}
+.hint-card{width:640px}
+.hint-where{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--frame-dk);margin:4px 0 10px}
+.hint-card .g-body{min-height:0}
