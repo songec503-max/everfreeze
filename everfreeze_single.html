@@ -929,6 +929,8 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
 .pa-lever{position:absolute;width:11.3%;height:51.1%;top:20.6%;transform:translateX(-50%);transform-origin:50% 50%}
 .pa-lever img{width:100%;height:100%;display:block}
 .pa-lever.down{top:41.9%;transform:translateX(-50%) scaleY(-1);filter:none}
+/* 월드맵 지도 커튼: 기둥이 창 밖으로 나가고 커튼 자락 · 장식이 크게 보이도록 더 크게 */
+body[data-village="world"] #stage .curtain-img{inset:-12% -6.5% -2.5% -6.5%}
 
 </style>
 </head>
@@ -2226,7 +2228,7 @@ body.ovl .big-curtain{z-index:0} /* 창이 열리면 그림 창 뒤로 */
       b.style.cssText = `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`;
       if (ae && ae.z) b.style.zIndex = ae.z; // 다른 요소보다 앞에
       b.dataset.id = hp.id;
-      if ((sc.kind === 'world' || sc.kind === 'map') && hp.kind === 'move') b.append(h('span', 'hs-name' + (['m-tower', 'm-plaza', 'm-light'].includes(hp.id) ? ' below' : ''), hp.label)); // 월드맵 마을 · 마을 지도 건물 이름표(마우스를 올릴 때)
+      if ((sc.kind === 'world' || sc.kind === 'map') && hp.kind === 'move') b.append(h('span', 'hs-name' + (['m-tower', 'm-plaza', 'm-light', 'go-gw'].includes(hp.id) ? ' below' : ''), hp.label)); // 월드맵 마을 · 마을 지도 건물 이름표(마우스를 올릴 때)
       if (elImg) {
         const im = h('img', 'el-img'); im.src = elImg; im.alt = hp.label; im.draggable = false; b.append(im); b.classList.add('has-el');
         b.dataset.art = 'el/' + (spec_name || '');
