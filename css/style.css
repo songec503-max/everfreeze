@@ -1014,3 +1014,6 @@ body[data-village="world"] #stage .curtain-img{inset:-12% -6.5% -2.5% -6.5%}
 /* 도서관 출입 안내: 게시판 가운데 */
 .closeup[data-view="v-libnotice"] .cv-note{align-items:center}
 .closeup[data-view="v-letter"] .cv-note{align-items:center} /* 편지 글: 편지지 세로 가운데 */
+.bd-video{height:100%;display:flex;align-items:center;justify-content:center}
+.bd-video iframe{height:100%;max-width:100%;aspect-ratio:16/9;border:0;border-radius:4px;box-shadow:0 4px 12px rgba(60,40,20,.3);background:#000}
+.bd-main:has(.bd-video){padding:1.5%}

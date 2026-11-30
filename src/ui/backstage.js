@@ -15,7 +15,7 @@
     { id: 'novel', tab: '그래픽노블', desc: 'EVERFREEZE 스토리 설명 - 제작: min',
       body: '<div class="ph-frame tall"><b>그래픽노블</b><span>이 자리에 EVERFREEZE 그래픽노블이 들어올 예정입니다.</span></div>' },
     { id: 'trailer', tab: '트레일러', desc: 'EVERFREEZE 소개 영상 - 제작: 빈',
-      body: '<div class="ph-frame wide"><b>트레일러</b><span>이 자리에 EVERFREEZE 트레일러 영상이 들어올 예정입니다.</span></div>' }
+      body: '<div class="bd-video"><iframe src="https://www.youtube-nocookie.com/embed/f6LTjlu6CyI?rel=0" title="EVERFREEZE 트레일러" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' }
   ];
 
   const T = { open: 2000, close: 1600, rise: 750 }; // 애니메이션 시간(ms)
@@ -124,8 +124,9 @@
       };
       cards.append(c);
     });
-    close.onclick = () => room.classList.remove('detail-on');
-    detail.onclick = e => { if (e.target === detail) room.classList.remove('detail-on'); };
+    const shutDetail = () => { room.classList.remove('detail-on'); dMain.innerHTML = ''; }; // 닫으면 영상도 멈춘다
+    close.onclick = shutDetail;
+    detail.onclick = e => { if (e.target === detail) shutDetail(); };
     room.append(cards, detail);
     sec.append(gate, room);
     site.insertBefore(sec, foot);
@@ -143,6 +144,6 @@
         cv.classList.add('gone'); await wait(400); cv.remove();
       }
     };
-    addEventListener('keydown', e => { if (e.key === 'Escape' && room.classList.contains('detail-on')) room.classList.remove('detail-on'); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && room.classList.contains('detail-on')) shutDetail(); });
   };
 })();
