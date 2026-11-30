@@ -1022,6 +1022,7 @@ body[data-village="world"] #stage .curtain-img{inset:-12% -6.5% -2.5% -6.5%}
 .stile.pic.movable:hover{background:transparent center/cover no-repeat}
 /* 도서관 출입 안내: 게시판 가운데 */
 .closeup[data-view="v-libnotice"] .cv-note{align-items:center}
+.closeup[data-view="v-letter"] .cv-note{align-items:center} /* 편지 글: 편지지 세로 가운데 */
 
 </style>
 </head>
@@ -2028,7 +2029,7 @@ body[data-village="world"] #stage .curtain-img{inset:-12% -6.5% -2.5% -6.5%}
   };
   // 처음: 월드맵 · 마을 지도부터, 그다음 모든 장소를 천천히
   EF.preloadAll = () => {
-    push(['opening/open-1', 'opening/open-2', 'opening/open-3', 'brand/logo'].filter(k => EF.artHas(k)), true);
+    push([...Array(12).keys()].map(i => 'opening/open-' + i).concat('brand/logo').filter(k => EF.artHas(k)), true);
     for (const id of ['WORLD_MAP', 'MAP_ROSEMARY', 'MAP_GLENWEAVER', 'MAP_LUMINARIA']) push(keysOf(id));
     for (const id of Object.keys(EF.SCENES)) push(keysOf(id));
     for (const k of Object.keys(EF.ART_FILES)) if (/^(puzzle|page|crack|ending)\//.test(k)) push([k]);
@@ -3472,7 +3473,7 @@ body[data-village="world"] #stage .curtain-img{inset:-12% -6.5% -2.5% -6.5%}
       body: '<div class="ph-frame wide"><b>트레일러</b><span>이 자리에 EVERFREEZE 트레일러 영상이 들어올 예정입니다.</span></div>' }
   ];
 
-  const T = { open: 1500, close: 1300, rise: 750 }; // 애니메이션 시간(ms)
+  const T = { open: 2000, close: 1600, rise: 750 }; // 애니메이션 시간(ms)
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   UI.initStageCurtain = function () {
@@ -3485,8 +3486,8 @@ body[data-village="world"] #stage .curtain-img{inset:-12% -6.5% -2.5% -6.5%}
     hang.append(ropes, sign);
     op.append(L, R, hang, val);
     // 커튼 그림(assets/opening/open-0~3: 닫힘 → 반쯤 → 묶임 → 다 걷힘)이 있으면 그림 장면으로 열고 닫는다
-    const FR = [0, 1, 2, 3].map(i => 'opening/open-' + i);
-    const frames = FR.every(k => EF.artHas(k)) ? FR.map(k => EF.artSrc(k)) : null;
+    const FR = []; for (let i = 0; EF.artHas('opening/open-' + i); i++) FR.push('opening/open-' + i); // 있는 만큼 (c1 → c8)
+    const frames = FR.length >= 2 ? FR.map(k => EF.artSrc(k)) : null;
     // 큰 커튼: 시작 화면 · 월드맵에서 그림 창 바깥까지 덮는다 (그림 창 위에 따로 놓음)
     let frameImg = null, big = null, bigLogo = null;
     if (frames) {
@@ -3515,12 +3516,12 @@ body[data-village="world"] #stage .curtain-img{inset:-12% -6.5% -2.5% -6.5%}
       document.body.classList.toggle('stage-closed', next !== 'play');
       onScroll(); // 애니메이션 중에 스크롤이 바뀌었으면 이어서 맞춘다
     }
-    const step = T.open / 5;
+    const step = frames ? T.open / frames.length : T.open / 5; // 몇 장이든 T.open(2초) 안에 다 연다
     const openDrapes = async () => {
       op.classList.remove('closed'); op.classList.add('opening');
       if (frames) {
         big.classList.remove('hide'); if (bigLogo) bigLogo.classList.add('gone');
-        const world = false, last = 3;
+        const world = false, last = frames.length - 1;
         for (let i = 1; i <= last; i++) { await wait(step); frameImg.src = frames[i]; op.classList.remove('shut'); }
         await wait(step); if (!world) big.classList.add('hide'); document.body.classList.toggle('big-world', world);
       }
@@ -3529,7 +3530,7 @@ body[data-village="world"] #stage .curtain-img{inset:-12% -6.5% -2.5% -6.5%}
     };
     const closeDrapes = async () => {
       op.classList.remove('open'); op.classList.add('closed');
-      if (frames) { frameImg.src = frames[3]; big.classList.remove('hide'); for (let i = 2; i >= 0; i--) { await wait(T.close / 4); frameImg.src = frames[i]; } op.classList.add('shut'); }
+      if (frames) { const n = frames.length; frameImg.src = frames[n - 1]; big.classList.remove('hide'); for (let i = n - 2; i >= 0; i--) { await wait(T.close / n); frameImg.src = frames[i]; } op.classList.add('shut'); }
       else await wait(T.close);
     };
 
@@ -3588,12 +3589,12 @@ body[data-village="world"] #stage .curtain-img{inset:-12% -6.5% -2.5% -6.5%}
     gate.onclick = async () => {
       if (sec.classList.contains('open')) return;
       sec.classList.add('open');
-      const fr = [0, 1, 2, 3].map(i => 'opening/open-' + i);
+      const fr = FR;
       setTimeout(() => room.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
-      if (fr.every(k => EF.artHas(k))) {
+      if (fr.length >= 2) {
         const cv = h('div', 'bs-curtain'), im = h('img'); im.src = EF.artSrc(fr[0]); im.alt = ''; cv.append(im); room.append(cv);
         await wait(800);
-        for (let i = 1; i < fr.length; i++) { im.src = EF.artSrc(fr[i]); cv.style.background = 'none'; await wait(T.open / 5); }
+        for (let i = 1; i < fr.length; i++) { im.src = EF.artSrc(fr[i]); cv.style.background = 'none'; await wait(T.open / fr.length); }
         cv.classList.add('gone'); await wait(400); cv.remove();
       }
     };

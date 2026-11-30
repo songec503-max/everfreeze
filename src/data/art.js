@@ -159,7 +159,7 @@
   };
   // 처음: 월드맵 · 마을 지도부터, 그다음 모든 장소를 천천히
   EF.preloadAll = () => {
-    push(['opening/open-1', 'opening/open-2', 'opening/open-3', 'brand/logo'].filter(k => EF.artHas(k)), true);
+    push([...Array(12).keys()].map(i => 'opening/open-' + i).concat('brand/logo').filter(k => EF.artHas(k)), true);
     for (const id of ['WORLD_MAP', 'MAP_ROSEMARY', 'MAP_GLENWEAVER', 'MAP_LUMINARIA']) push(keysOf(id));
     for (const id of Object.keys(EF.SCENES)) push(keysOf(id));
     for (const k of Object.keys(EF.ART_FILES)) if (/^(puzzle|page|crack|ending)\//.test(k)) push([k]);

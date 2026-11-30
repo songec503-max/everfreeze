@@ -1013,3 +1013,4 @@ body[data-village="world"] #stage .curtain-img{inset:-12% -6.5% -2.5% -6.5%}
 .stile.pic.movable:hover{background:transparent center/cover no-repeat}
 /* 도서관 출입 안내: 게시판 가운데 */
 .closeup[data-view="v-libnotice"] .cv-note{align-items:center}
+.closeup[data-view="v-letter"] .cv-note{align-items:center} /* 편지 글: 편지지 세로 가운데 */
