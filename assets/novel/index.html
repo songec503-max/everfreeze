@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes" />
+<title>Everfreeze — 디지털 플립북</title>
+<style>
+  :root {
+    --bg-cream: #f7ece7;
+    --bg-rose-tint: #eed9d4;
+    --bg-vignette: #d8bbb4;
+    --rose-primary: #e07a94;
+    --rose-deep: #b84d69;
+    --rose-soft: #f5b8c7;
+    --leaf-green: #6d8c5e;
+    --leaf-light: #93b07f;
+    --gold-accent: #c99e57;
+    --gold-light: #e7cb8f;
+    --text-dark: #4a3538;
+    --text-muted: #82676b;
+    --panel-bg: rgba(255, 250, 248, 0.88);
+    --panel-border: rgba(201, 158, 87, 0.38);
+    --flip-duration: 550ms;
+    --flip-easing: cubic-bezier(0.24, 0.82, 0.28, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    color: var(--text-dark);
+    background-color: var(--bg-cream);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* 배경 레이어: 따뜻한 엔틱 종이 질감 + 로즈 비네팅 */
+  .ambient-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(255, 252, 250, 0.92) 0%, rgba(244, 228, 223, 0.88) 55%, rgba(216, 185, 178, 0.92) 100%),
+      repeating-linear-gradient(45deg, rgba(201, 158, 87, 0.03) 0px, rgba(201, 158, 87, 0.03) 2px, transparent 2px, transparent 8px);
+    pointer-events: none;
+  }
+
+  /* 금빛 장식 테두리 프레임 */
+  .ambient-frame {
+    position: fixed;
+    inset: 12px;
+    border: 1px solid rgba(201, 158, 87, 0.35);
+    border-radius: 16px;
+    box-shadow: inset 0 0 30px rgba(224, 122, 148, 0.08);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* 네 모서리 장미 덩굴 SVG 오브제 */
+  .rose-corner {
+    position: fixed;
+    width: clamp(130px, 16vw, 230px);
+    height: clamp(130px, 16vw, 230px);
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.92;
+    filter: drop-shadow(0 4px 10px rgba(138, 75, 92, 0.14));
+    transition: opacity 0.3s ease, transform 0.4s ease;
+  }
+  .rose-corner.top-left { top: 4px; left: 4px; }
+  .rose-corner.top-right { top: 4px; right: 4px; transform: scaleX(-1); }
+  .rose-corner.bottom-left { bottom: 4px; left: 4px; transform: scaleY(-1); }
+  .rose-corner.bottom-right { bottom: 4px; right: 4px; transform: scale(-1, -1); }
+
+  @media (max-width: 640px) {
+    .rose-corner {
+      width: 96px;
+      height: 96px;
+      opacity: 0.78;
+    }
+    .ambient-frame {
+      inset: 6px;
+    }
+  }
+
+  /* 은은하게 흩날리는 장미 꽃잎 파티클 컨테이너 */
+  .petals-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+    transition: opacity 0.4s ease;
+  }
+  .petals-layer.hidden {
+    opacity: 0;
+  }
+  .petal {
+    position: absolute;
+    top: -30px;
+    width: 14px;
+    height: 18px;
+    background: radial-gradient(ellipse at 35% 30%, #ffd6e0 0%, #f29cb3 65%, #dc6f8c 100%);
+    border-radius: 65% 35% 60% 40% / 60% 45% 55% 40%;
+    opacity: 0.55;
+    box-shadow: 0 2px 6px rgba(184, 77, 105, 0.12);
+    animation: petalFall linear infinite;
+  }
+  @keyframes petalFall {
+    0% {
+      transform: translate3d(0, -20px, 0) rotate(0deg) rotateX(0deg);
+      opacity: 0;
+    }
+    12% { opacity: 0.58; }
+    85% { opacity: 0.48; }
+    100% {
+      transform: translate3d(var(--drift, 60px), 105vh, 0) rotate(320deg) rotateX(180deg);
+      opacity: 0;
+    }
+  }
+
+  /* 메인 뷰포트 & 줌/패닝 래퍼 */
+  .viewport {
+    position: fixed;
+    inset: 0;
+    bottom: 72px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+  }
+  .viewport.is-zoomed {
+    cursor: grab;
+  }
+  .viewport.is-panning {
+    cursor: grabbing;
+  }
+
+  .zoom-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    will-change: transform;
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .zoom-stage.no-transition {
+    transition: none !important;
+  }
+
+  /* 3D 플립북 무대 (양면 모드) */
+  .book-perspective {
+    position: relative;
+    perspective: 2400px;
+    perspective-origin: 50% 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .book-spread {
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform var(--flip-duration) var(--flip-easing);
+    will-change: transform;
+  }
+  .book-spread.no-transition {
+    transition: none !important;
+  }
+
+  /* 책 하단 부드러운 입체 그림자 */
+  .book-shadow {
+    position: absolute;
+    bottom: -14px;
+    left: 2%;
+    right: 2%;
+    height: 26px;
+    background: radial-gradient(ellipse at center, rgba(74, 42, 48, 0.34) 0%, rgba(74, 42, 48, 0.12) 55%, transparent 78%);
+    filter: blur(6px);
+    pointer-events: none;
+    transition: all var(--flip-duration) var(--flip-easing);
+  }
+  /* 단독 표지일 때 그림자도 해당 표지 아래로 맞춤 */
+  .book-spread[data-state="0"] .book-shadow {
+    left: 51%;
+    right: 1%;
+  }
+  .book-spread[data-state="4"] .book-shadow {
+    left: 1%;
+    right: 51%;
+  }
+
+  /* 개별 종이 장 (Leaf: 앞면 + 뒷면) */
+  .leaf {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform var(--flip-duration) var(--flip-easing);
+    will-change: transform;
+    cursor: pointer;
+  }
+  .leaf.no-transition {
+    transition: none !important;
+  }
+
+  .leaf-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+    background-color: #fffdf9;
+    box-shadow: 0 2px 12px rgba(68, 38, 44, 0.14);
+    transform: translateZ(0);
+  }
+
+  .leaf-front {
+    transform: rotateY(0deg) translateZ(0.2px);
+    border-radius: 2px 10px 10px 2px;
+  }
+
+  .leaf-back {
+    transform: rotateY(180deg) translateZ(0.2px);
+    border-radius: 10px 2px 2px 10px;
+  }
+
+  .leaf-face img {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    display: block;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+
+  /* 책 제본 골(Spine Gutter) 입체 명암 */
+  .leaf-front::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to right,
+      rgba(55, 32, 36, 0.22) 0%,
+      rgba(55, 32, 36, 0.06) 3.5%,
+      rgba(255, 255, 255, 0.12) 6%,
+      transparent 14%,
+      rgba(55, 32, 36, 0.04) 98%,
+      rgba(55, 32, 36, 0.14) 100%
+    );
+    pointer-events: none;
+  }
+  /* 1쪽 앞표지는 왼쪽이 책등 바깥 모서리이므로 골 명암을 옅게 조정 */
+  .leaf[data-leaf="0"] .leaf-front::after {
+    background: linear-gradient(
+      to right,
+      rgba(55, 32, 36, 0.16) 0%,
+      rgba(255, 255, 255, 0.18) 2.5%,
+      transparent 8%,
+      rgba(55, 32, 36, 0.06) 98%,
+      rgba(55, 32, 36, 0.16) 100%
+    );
+  }
+
+  .leaf-back::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to left,
+      rgba(55, 32, 36, 0.22) 0%,
+      rgba(55, 32, 36, 0.06) 3.5%,
+      rgba(255, 255, 255, 0.12) 6%,
+      transparent 14%,
+      rgba(55, 32, 36, 0.04) 98%,
+      rgba(55, 32, 36, 0.14) 100%
+    );
+    pointer-events: none;
+  }
+  /* 8쪽 뒷표지 외곽 명암 */
+  .leaf[data-leaf="3"] .leaf-back::after {
+    background: linear-gradient(
+      to left,
+      rgba(55, 32, 36, 0.16) 0%,
+      rgba(255, 255, 255, 0.18) 2.5%,
+      transparent 8%,
+      rgba(55, 32, 36, 0.06) 98%,
+      rgba(55, 32, 36, 0.16) 100%
+    );
+  }
+
+  /* 책장 넘김 중 동적 명암 오버레이 */
+  .leaf-dynamic-shade {
+    position: absolute;
+    inset: 0;
+    background: rgba(42, 22, 26, 0);
+    pointer-events: none;
+    transition: background-color 0.15s linear;
+  }
+
+  /* 모바일/좁은 화면용 단면 플립북 컨테이너 */
+  .single-book-wrap {
+    position: relative;
+    perspective: 1800px;
+    display: none;
+  }
+  .single-book-wrap.active {
+    display: block;
+  }
+  .book-perspective.hidden {
+    display: none;
+  }
+
+  .single-card {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fffdf9;
+    box-shadow: 0 10px 28px rgba(74, 42, 48, 0.22), 0 2px 6px rgba(74, 42, 48, 0.12);
+    transform-origin: left center;
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+  }
+  .single-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    display: block;
+    pointer-events: none;
+  }
+  .single-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(55, 32, 36, 0.14) 0%, rgba(255, 255, 255, 0.12) 3%, transparent 10%);
+    pointer-events: none;
+  }
+
+  /* 좌우 플로팅 화살표 버튼 */
+  .side-nav-btn {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 15;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--panel-border);
+    background: var(--panel-bg);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--rose-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(92, 52, 60, 0.14);
+    transition: all 0.2s ease;
+  }
+  .side-nav-btn:hover:not(:disabled) {
+    background: #fff;
+    color: var(--rose-primary);
+    transform: translateY(-50%) scale(1.08);
+    box-shadow: 0 6px 18px rgba(184, 77, 105, 0.22);
+  }
+  .side-nav-btn:active:not(:disabled) {
+    transform: translateY(-50%) scale(0.96);
+  }
+  .side-nav-btn:disabled {
+    opacity: 0.28;
+    cursor: not-allowed;
+  }
+  .side-nav-btn.prev { left: 16px; }
+  .side-nav-btn.next { right: 16px; }
+
+  @media (max-width: 768px) {
+    .side-nav-btn {
+      width: 36px;
+      height: 36px;
+    }
+    .side-nav-btn.prev { left: 8px; }
+    .side-nav-btn.next { right: 8px; }
+  }
+
+  /* 하단 컨트롤 독 (Toolbar) */
+  .bottom-dock {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--panel-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border);
+    box-shadow: 0 6px 24px rgba(82, 46, 54, 0.15);
+    max-width: calc(100vw - 20px);
+    white-space: nowrap;
+  }
+
+  .dock-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    min-width: 32px;
+    padding: 0 8px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-dark);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+  }
+  .dock-btn:hover:not(:disabled) {
+    background: rgba(224, 122, 148, 0.15);
+    color: var(--rose-deep);
+  }
+  .dock-btn:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+  .dock-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .dock-btn.active-toggle {
+    background: rgba(224, 122, 148, 0.2);
+    color: var(--rose-deep);
+  }
+
+  .dock-divider {
+    width: 1px;
+    height: 18px;
+    background: rgba(201, 158, 87, 0.35);
+    margin: 0 2px;
+  }
+
+  .page-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+  .page-badge {
+    color: var(--rose-deep);
+    font-weight: 700;
+  }
+  .page-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* 페이지 점프 도트 인디케이터 */
+  .page-dots {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .page-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(184, 77, 105, 0.25);
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.2s ease;
+  }
+  .page-dot:hover {
+    background: rgba(184, 77, 105, 0.6);
+    transform: scale(1.25);
+  }
+  .page-dot.active {
+    width: 18px;
+    border-radius: 999px;
+    background: var(--rose-primary);
+  }
+
+  .zoom-label {
+    min-width: 44px;
+    text-align: center;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 600px) {
+    .bottom-dock {
+      bottom: 10px;
+      padding: 6px 10px;
+      gap: 4px;
+    }
+    .page-dots, .page-sub, .hide-mobile {
+      display: none;
+    }
+    .dock-btn {
+      height: 30px;
+      min-width: 30px;
+      padding: 0 6px;
+    }
+  }
+
+  /* 상단 작은 타이틀 뱃지 */
+  .top-title-pill {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 12;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: rgba(255, 250, 248, 0.76);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(201, 158, 87, 0.3);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--rose-deep);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  /* 도움말 모달/툴팁 */
+  .help-popover {
+    position: fixed;
+    bottom: 64px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    z-index: 30;
+    background: rgba(255, 252, 250, 0.96);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    box-shadow: 0 10px 30px rgba(74, 42, 48, 0.18);
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--text-dark);
+    width: min(340px, calc(100vw - 28px));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .help-popover.open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+  .help-popover h4 {
+    font-size: 13.5px;
+    color: var(--rose-deep);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .help-popover ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .help-popover li strong {
+    color: var(--rose-deep);
+  }
+</style>
+</head>
+<body>
+
+  <div class="ambient-backdrop"></div>
+  <div class="ambient-frame"></div>
+
+  <!-- 네 모서리 장미 덩굴 오브제 (SVG) -->
+  <svg class="rose-corner top-left" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <radialGradient id="roseGradMain" cx="40%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#ffdce5"/>
+        <stop offset="55%" stop-color="#f297b0"/>
+        <stop offset="100%" stop-color="#c95a78"/>
+      </radialGradient>
+      <radialGradient id="roseGradSub" cx="40%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#ffe6ed"/>
+        <stop offset="60%" stop-color="#f5acc0"/>
+        <stop offset="100%" stop-color="#d46b88"/>
+      </radialGradient>
+      <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#9cb987"/>
+        <stop offset="100%" stop-color="#5d7c4f"/>
+      </linearGradient>
+    </defs>
+    <path d="M14 195 C18 135, 38 82, 84 46 C118 20, 158 14, 198 14" stroke="#b59457" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.75"/>
+    <path d="M22 155 C45 120, 75 95, 115 82" stroke="#8aa373" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.7"/>
+    <path d="M145 20 C115 42, 95 68, 86 105" stroke="#8aa373" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.7"/>
+    <path d="M32 136 C14 126, 12 106, 30 102 C44 112, 42 128, 32 136 Z" fill="url(#leafGrad)"/>
+    <path d="M62 88 C42 82, 38 62, 56 56 C70 66, 70 80, 62 88 Z" fill="url(#leafGrad)"/>
+    <path d="M104 48 C96 28, 112 16, 126 28 C124 44, 114 48, 104 48 Z" fill="url(#leafGrad)"/>
+    <path d="M148 26 C146 10, 164 4, 174 16 C168 28, 156 28, 148 26 Z" fill="url(#leafGrad)"/>
+    <path d="M74 68 C88 64, 98 76, 88 88 C76 86, 72 76, 74 68 Z" fill="url(#leafGrad)" opacity="0.88"/>
+    <g transform="translate(46, 46)">
+      <circle cx="0" cy="0" r="26" fill="url(#roseGradMain)"/>
+      <path d="M-18 -6 C-22 -20, -4 -26, 8 -18 C20 -24, 28 -8, 18 6 C24 18, 8 26, -6 18 C-20 22, -26 6, -18 -6 Z" fill="#f7adc1" opacity="0.75"/>
+      <path d="M-12 -4 C-14 -14, -2 -18, 6 -12 C14 -16, 18 -4, 12 4 C15 12, 4 17, -4 12 C-13 15, -17 4, -12 -4 Z" fill="#e27693" opacity="0.8"/>
+      <path d="M-6 -2 C-7 -8, 0 -10, 4 -6 C9 -8, 10 0, 6 4 C7 8, 1 10, -3 6 C-8 8, -9 1, -6 -2 Z" fill="#ffd9e3"/>
+      <circle cx="0" cy="0" r="3.5" fill="#c75271"/>
+    </g>
+    <g transform="translate(106, 26)">
+      <circle cx="0" cy="0" r="16" fill="url(#roseGradSub)"/>
+      <path d="M-10 -3 C-12 -11, -2 -14, 5 -10 C12 -13, 15 -4, 10 3 C12 10, 3 14, -4 10 C-11 12, -14 3, -10 -3 Z" fill="#e57f9b" opacity="0.75"/>
+      <circle cx="0" cy="0" r="4" fill="#ffe3eb"/>
+    </g>
+    <g transform="translate(26, 106)">
+      <circle cx="0" cy="0" r="16" fill="url(#roseGradSub)"/>
+      <path d="M-10 -3 C-12 -11, -2 -14, 5 -10 C12 -13, 15 -4, 10 3 C12 10, 3 14, -4 10 C-11 12, -14 3, -10 -3 Z" fill="#e57f9b" opacity="0.75"/>
+      <circle cx="0" cy="0" r="4" fill="#ffe3eb"/>
+    </g>
+    <circle cx="152" cy="18" r="6.5" fill="#f297b0"/>
+    <circle cx="18" cy="154" r="6.5" fill="#f297b0"/>
+    <path d="M84 22 L86 27 L91 29 L86 31 L84 36 L82 31 L77 29 L82 27 Z" fill="#d8ae63" opacity="0.85"/>
+    <path d="M24 76 L25.5 80 L29.5 81.5 L25.5 83 L24 87 L22.5 83 L18.5 81.5 L22.5 80 Z" fill="#d8ae63" opacity="0.85"/>
+  </svg>
+
+  <svg class="rose-corner top-right" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M14 195 C18 135, 38 82, 84 46 C118 20, 158 14, 198 14" stroke="#b59457" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.75"/>
+    <path d="M32 136 C14 126, 12 106, 30 102 C44 112, 42 128, 32 136 Z" fill="url(#leafGrad)"/>
+    <path d="M62 88 C42 82, 38 62, 56 56 C70 66, 70 80, 62 88 Z" fill="url(#leafGrad)"/>
+    <path d="M104 48 C96 28, 112 16, 126 28 C124 44, 114 48, 104 48 Z" fill="url(#leafGrad)"/>
+    <g transform="translate(46, 46)">
+      <circle cx="0" cy="0" r="26" fill="url(#roseGradMain)"/>
+      <path d="M-18 -6 C-22 -20, -4 -26, 8 -18 C20 -24, 28 -8, 18 6 C24 18, 8 26, -6 18 C-20 22, -26 6, -18 -6 Z" fill="#f7adc1" opacity="0.75"/>
+      <path d="M-12 -4 C-14 -14, -2 -18, 6 -12 C14 -16, 18 -4, 12 4 C15 12, 4 17, -4 12 C-13 15, -17 4, -12 -4 Z" fill="#e27693" opacity="0.8"/>
+      <circle cx="0" cy="0" r="3.5" fill="#c75271"/>
+    </g>
+    <g transform="translate(106, 26)">
+      <circle cx="0" cy="0" r="16" fill="url(#roseGradSub)"/>
+      <circle cx="0" cy="0" r="4" fill="#ffe3eb"/>
+    </g>
+    <g transform="translate(26, 106)">
+      <circle cx="0" cy="0" r="16" fill="url(#roseGradSub)"/>
+      <circle cx="0" cy="0" r="4" fill="#ffe3eb"/>
+    </g>
+    <circle cx="152" cy="18" r="6.5" fill="#f297b0"/>
+    <circle cx="18" cy="154" r="6.5" fill="#f297b0"/>
+  </svg>
+
+  <svg class="rose-corner bottom-left" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M14 195 C18 135, 38 82, 84 46 C118 20, 158 14, 198 14" stroke="#b59457" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.75"/>
+    <path d="M32 136 C14 126, 12 106, 30 102 C44 112, 42 128, 32 136 Z" fill="url(#leafGrad)"/>
+    <path d="M62 88 C42 82, 38 62, 56 56 C70 66, 70 80, 62 88 Z" fill="url(#leafGrad)"/>
+    <path d="M104 48 C96 28, 112 16, 126 28 C124 44, 114 48, 104 48 Z" fill="url(#leafGrad)"/>
+    <g transform="translate(46, 46)">
+      <circle cx="0" cy="0" r="26" fill="url(#roseGradMain)"/>
+      <path d="M-18 -6 C-22 -20, -4 -26, 8 -18 C20 -24, 28 -8, 18 6 C24 18, 8 26, -6 18 C-20 22, -26 6, -18 -6 Z" fill="#f7adc1" opacity="0.75"/>
+      <path d="M-12 -4 C-14 -14, -2 -18, 6 -12 C14 -16, 18 -4, 12 4 C15 12, 4 17, -4 12 C-13 15, -17 4, -12 -4 Z" fill="#e27693" opacity="0.8"/>
+      <circle cx="0" cy="0" r="3.5" fill="#c75271"/>
+    </g>
+    <g transform="translate(106, 26)">
+      <circle cx="0" cy="0" r="16" fill="url(#roseGradSub)"/>
+      <circle cx="0" cy="0" r="4" fill="#ffe3eb"/>
+    </g>
+    <g transform="translate(26, 106)">
+      <circle cx="0" cy="0" r="16" fill="url(#roseGradSub)"/>
+      <circle cx="0" cy="0" r="4" fill="#ffe3eb"/>
+    </g>
+  </svg>
+
+  <svg class="rose-corner bottom-right" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M14 195 C18 135, 38 82, 84 46 C118 20, 158 14, 198 14" stroke="#b59457" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.75"/>
+    <path d="M32 136 C14 126, 12 106, 30 102 C44 112, 42 128, 32 136 Z" fill="url(#leafGrad)"/>
+    <path d="M62 88 C42 82, 38 62, 56 56 C70 66, 70 80, 62 88 Z" fill="url(#leafGrad)"/>
+    <path d="M104 48 C96 28, 112 16, 126 28 C124 44, 114 48, 104 48 Z" fill="url(#leafGrad)"/>
+    <g transform="translate(46, 46)">
+      <circle cx="0" cy="0" r="26" fill="url(#roseGradMain)"/>
+      <path d="M-18 -6 C-22 -20, -4 -26, 8 -18 C20 -24, 28 -8, 18 6 C24 18, 8 26, -6 18 C-20 22, -26 6, -18 -6 Z" fill="#f7adc1" opacity="0.75"/>
+      <path d="M-12 -4 C-14 -14, -2 -18, 6 -12 C14 -16, 18 -4, 12 4 C15 12, 4 17, -4 12 C-13 15, -17 4, -12 -4 Z" fill="#e27693" opacity="0.8"/>
+      <circle cx="0" cy="0" r="3.5" fill="#c75271"/>
+    </g>
+    <g transform="translate(106, 26)">
+      <circle cx="0" cy="0" r="16" fill="url(#roseGradSub)"/>
+      <circle cx="0" cy="0" r="4" fill="#ffe3eb"/>
+    </g>
+    <g transform="translate(26, 106)">
+      <circle cx="0" cy="0" r="16" fill="url(#roseGradSub)"/>
+      <circle cx="0" cy="0" r="4" fill="#ffe3eb"/>
+    </g>
+  </svg>
+
+  <!-- 장미 꽃잎 파티클 레이어 -->
+  <div class="petals-layer" id="petalsLayer" aria-hidden="true"></div>
+
+  <!-- 상단 타이틀 뱃지 -->
+  <div class="top-title-pill">
+    <span>✿</span>
+    <span>Everfreeze</span>
+    <span>✿</span>
+  </div>
+
+  <!-- 좌우 플로팅 이동 버튼 -->
+  <button class="side-nav-btn prev" id="sidePrevBtn" aria-label="이전 페이지" title="이전 페이지 (←)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <button class="side-nav-btn next" id="sideNextBtn" aria-label="다음 페이지" title="다음 페이지 (→)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+
+  <!-- 메인 책 뷰포트 -->
+  <main class="viewport" id="viewport">
+    <div class="zoom-stage" id="zoomStage">
+      <!-- 데스크톱 양면 펼침 3D 책 -->
+      <div class="book-perspective" id="bookPerspective">
+        <div class="book-spread" id="bookSpread" data-state="0">
+          <div class="book-shadow"></div>
+        </div>
+      </div>
+
+      <!-- 모바일/좁은 화면 단면 플립북 -->
+      <div class="single-book-wrap" id="singleBookWrap"></div>
+    </div>
+  </main>
+
+  <!-- 도움말 팝오버 -->
+  <div class="help-popover" id="helpPopover" role="dialog" aria-label="조작 안내">
+    <h4>
+      <span>책 넘김 & 보기 조작법</span>
+      <button class="dock-btn" id="closeHelpBtn" style="height:24px;min-width:24px;padding:0;">✕</button>
+    </h4>
+    <ul>
+      <li><strong>페이지 넘기기:</strong> 좌우 페이지 클릭/드래그, 터치 스와이프, 키보드 방향키(← / →)</li>
+      <li><strong>확대 / 축소:</strong> 하단 + / − 버튼, 화면 더블클릭, 또는 마우스 휠</li>
+      <li><strong>확대 후 이동:</strong> 화면을 마우스나 손가락으로 드래그하여 이동</li>
+    </ul>
+  </div>
+
+  <!-- 하단 컨트롤 바 -->
+  <nav class="bottom-dock" aria-label="플립북 컨트롤">
+    <button class="dock-btn" id="prevBtn" title="이전 페이지 (←)" aria-label="이전 페이지">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+
+    <div class="page-indicator">
+      <span class="page-badge" id="pageText">1 / 8 쪽</span>
+      <span class="page-sub" id="pageSubText">앞표지</span>
+      <div class="page-dots" id="pageDots"></div>
+    </div>
+
+    <button class="dock-btn" id="nextBtn" title="다음 페이지 (→)" aria-label="다음 페이지">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+
+    <div class="dock-divider"></div>
+
+    <button class="dock-btn" id="zoomOutBtn" title="축소 (−)" aria-label="축소">−</button>
+    <button class="dock-btn zoom-label" id="zoomResetBtn" title="100% 원래 크기로 초기화">100%</button>
+    <button class="dock-btn" id="zoomInBtn" title="확대 (+)" aria-label="확대">+</button>
+
+    <div class="dock-divider hide-mobile"></div>
+
+    <button class="dock-btn active-toggle hide-mobile" id="petalToggleBtn" title="장미 꽃잎 효과 켜기/끄기" aria-label="꽃잎 효과 토글">🌹</button>
+    <button class="dock-btn" id="helpBtn" title="조작 도움말" aria-label="조작 도움말">?</button>
+  </nav>
+
+<script>
+(() => {
+  // 1. 페이지 데이터 (순서 엄격 유지: 1쪽 표지 ~ 8쪽 뒷표지)
+  const PAGES = [
+  { pageNum: 1, title: "앞표지 (1쪽)", src: "p1.webp" },
+  { pageNum: 2, title: "2쪽", src: "p2.webp" },
+  { pageNum: 3, title: "3쪽", src: "p3.webp" },
+  { pageNum: 4, title: "4쪽", src: "p4.webp" },
+  { pageNum: 5, title: "5쪽", src: "p5.webp" },
+  { pageNum: 6, title: "6쪽", src: "p6.webp" },
+  { pageNum: 7, title: "7쪽", src: "p7.webp" },
+  { pageNum: 8, title: "뒷표지 (8쪽)", src: "p8.webp" }
+];
+
+  const TOTAL_PAGES = PAGES.length; // 8
+  const TOTAL_LEAVES = TOTAL_PAGES / 2; // 4 (Leaf 0: 1-2, Leaf 1: 3-4, Leaf 2: 5-6, Leaf 3: 7-8)
+  const A4_RATIO = 210 / 297; // A4 세로 비율 (0.70707...)
+  const FLIP_DURATION = 550; // ms (0.55초 전환·유지시간 동기화)
+  const MOBILE_BREAKPOINT = 860;
+
+  let isSingleMode = window.innerWidth < MOBILE_BREAKPOINT;
+  let spreadState = 0; // 0(1쪽), 1(2-3쪽), 2(4-5쪽), 3(6-7쪽), 4(8쪽)
+  let singleIndex = 0; // 0 ~ 7 (1쪽 ~ 8쪽)
+
+  let isAnimating = false;
+  let animTimer = null;
+
+  let zoomLevel = 1;
+  let panX = 0;
+  let panY = 0;
+
+  const viewport = document.getElementById('viewport');
+  const zoomStage = document.getElementById('zoomStage');
+  const bookPerspective = document.getElementById('bookPerspective');
+  const bookSpread = document.getElementById('bookSpread');
+  const singleBookWrap = document.getElementById('singleBookWrap');
+
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const sidePrevBtn = document.getElementById('sidePrevBtn');
+  const sideNextBtn = document.getElementById('sideNextBtn');
+  const pageText = document.getElementById('pageText');
+  const pageSubText = document.getElementById('pageSubText');
+  const pageDots = document.getElementById('pageDots');
+
+  const zoomOutBtn = document.getElementById('zoomOutBtn');
+  const zoomResetBtn = document.getElementById('zoomResetBtn');
+  const zoomInBtn = document.getElementById('zoomInBtn');
+  const petalToggleBtn = document.getElementById('petalToggleBtn');
+  const petalsLayer = document.getElementById('petalsLayer');
+  const helpBtn = document.getElementById('helpBtn');
+  const helpPopover = document.getElementById('helpPopover');
+  const closeHelpBtn = document.getElementById('closeHelpBtn');
+
+  const leafElements = [];
+  const predecodedImages = new Array(TOTAL_PAGES).fill(null);
+
+  // 2. 이미지 사전 로드 & 사전 디코딩 (지연시간 0ms 보장)
+  function preloadAndDecodeAll() {
+    for (let idx = 0; idx < TOTAL_PAGES; idx++) {
+      const img = new Image();
+      img.decoding = 'sync';
+      img.src = PAGES[idx].src;
+      if (typeof img.decode === 'function') {
+        img.decode().then(() => {
+          predecodedImages[idx] = img;
+        }).catch(() => {
+          predecodedImages[idx] = img;
+        });
+      } else {
+        predecodedImages[idx] = img;
+      }
+    }
+  }
+
+  function ensureAdjacentDecoded(centerPageIdx) {
+    const targets = [
+      centerPageIdx - 2,
+      centerPageIdx - 1,
+      centerPageIdx,
+      centerPageIdx + 1,
+      centerPageIdx + 2,
+      centerPageIdx + 3
+    ].filter((i) => i >= 0 && i < TOTAL_PAGES);
+
+    targets.forEach((idx) => {
+      const img = predecodedImages[idx];
+      if (img && typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+    });
+  }
+
+  // 3. 장미 꽃잎 파티클 생성
+  function initRosePetals() {
+    const count = 14;
+    for (let i = 0; i < count; i++) {
+      const petal = document.createElement('div');
+      petal.className = 'petal';
+      const left = Math.random() * 100;
+      const delay = Math.random() * 14;
+      const duration = 11 + Math.random() * 8;
+      const drift = (Math.random() - 0.5) * 140;
+      const scale = 0.65 + Math.random() * 0.55;
+      petal.style.left = `${left}%`;
+      petal.style.animationDelay = `-${delay}s`;
+      petal.style.animationDuration = `${duration}s`;
+      petal.style.setProperty('--drift', `${drift}px`);
+      petal.style.transform = `scale(${scale})`;
+      petalsLayer.appendChild(petal);
+    }
+  }
+
+  // 4. 데스크톱 양면 3D Leaf DOM 구축
+  function buildDesktopLeaves() {
+    for (let i = 0; i < TOTAL_LEAVES; i++) {
+      const frontPage = PAGES[i * 2];     // 1, 3, 5, 7쪽
+      const backPage = PAGES[i * 2 + 1];  // 2, 4, 6, 8쪽
+
+      const leaf = document.createElement('div');
+      leaf.className = 'leaf';
+      leaf.dataset.leaf = String(i);
+
+      const front = document.createElement('div');
+      front.className = 'leaf-face leaf-front';
+      const frontImg = document.createElement('img');
+      frontImg.src = frontPage.src;
+      frontImg.alt = frontPage.title;
+      frontImg.decoding = 'sync';
+      frontImg.loading = 'eager';
+      frontImg.draggable = false;
+      const frontShade = document.createElement('div');
+      frontShade.className = 'leaf-dynamic-shade';
+      front.appendChild(frontImg);
+      front.appendChild(frontShade);
+
+      const back = document.createElement('div');
+      back.className = 'leaf-face leaf-back';
+      const backImg = document.createElement('img');
+      backImg.src = backPage.src;
+      backImg.alt = backPage.title;
+      backImg.decoding = 'sync';
+      backImg.loading = 'eager';
+      backImg.draggable = false;
+      const backShade = document.createElement('div');
+      backShade.className = 'leaf-dynamic-shade';
+      back.appendChild(backImg);
+      back.appendChild(backShade);
+
+      leaf.appendChild(front);
+      leaf.appendChild(back);
+      bookSpread.appendChild(leaf);
+      leafElements.push({ leaf, frontShade, backShade });
+    }
+  }
+
+  // 5. 반응형 레이아웃 계산 (A4 세로 비율 엄격 유지)
+  function recalculateLayout() {
+    const prevSingle = isSingleMode;
+    isSingleMode = window.innerWidth < MOBILE_BREAKPOINT;
+
+    if (prevSingle !== isSingleMode) {
+      if (isSingleMode) {
+        singleIndex = spreadState === 0 ? 0 : (spreadState === 4 ? 7 : spreadState * 2 - 1);
+      } else {
+        if (singleIndex === 0) spreadState = 0;
+        else if (singleIndex === 7) spreadState = 4;
+        else spreadState = Math.floor((singleIndex + 1) / 2);
+      }
+    }
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const topMargin = 48;
+    const bottomMargin = 82;
+    const availH = Math.max(240, vh - topMargin - bottomMargin);
+
+    if (isSingleMode) {
+      bookPerspective.classList.add('hidden');
+      singleBookWrap.classList.add('active');
+
+      const sideMargin = vw < 500 ? 24 : 56;
+      const availW = Math.max(180, vw - sideMargin * 2);
+
+      let pageH = availH;
+      let pageW = pageH * A4_RATIO;
+      if (pageW > availW) {
+        pageW = availW;
+        pageH = pageW / A4_RATIO;
+      }
+
+      singleBookWrap.style.width = `${Math.round(pageW)}px`;
+      singleBookWrap.style.height = `${Math.round(pageH)}px`;
+      renderSingleStatic(singleIndex);
+    } else {
+      singleBookWrap.classList.remove('active');
+      bookPerspective.classList.remove('hidden');
+
+      const sideMargin = 72;
+      const availW = Math.max(400, vw - sideMargin * 2);
+      const maxSinglePageW = availW / 2;
+
+      let pageH = availH;
+      let pageW = pageH * A4_RATIO;
+      if (pageW > maxSinglePageW) {
+        pageW = maxSinglePageW;
+        pageH = pageW / A4_RATIO;
+      }
+
+      const spreadW = Math.round(pageW * 2);
+      const spreadH = Math.round(pageH);
+      bookSpread.style.width = `${spreadW}px`;
+      bookSpread.style.height = `${spreadH}px`;
+
+      applyDesktopState(spreadState, false);
+    }
+
+    updateUI();
+  }
+
+  // 6. 양면 모드 상태 적용 (타이밍·레이어·중앙정렬 완벽 동기화)
+  function getSpreadTranslateX(state) {
+    if (state === 0) return '-25%'; // 1쪽 앞표지 단독 중앙 배치
+    if (state === 4) return '25%';  // 8쪽 뒷표지 단독 중앙 배치
+    return '0%';                    // 2~7쪽 양면 펼침 중앙 배치
+  }
+
+  function applyDesktopState(targetState, animate = true, movingLeafIdx = -1) {
+    if (animTimer) {
+      clearTimeout(animTimer);
+      animTimer = null;
+    }
+
+    bookSpread.dataset.state = String(targetState);
+    if (!animate) {
+      bookSpread.classList.add('no-transition');
+    } else {
+      bookSpread.classList.remove('no-transition');
+    }
+    bookSpread.style.transform = `translateX(${getSpreadTranslateX(targetState)})`;
+
+    leafElements.forEach(({ leaf, frontShade, backShade }, i) => {
+      if (!animate) {
+        leaf.classList.add('no-transition');
+      } else {
+        leaf.classList.remove('no-transition');
+      }
+
+      frontShade.style.backgroundColor = 'rgba(42, 22, 26, 0)';
+      backShade.style.backgroundColor = 'rgba(42, 22, 26, 0)';
+
+      const isFlipped = i < targetState;
+      leaf.style.transform = isFlipped ? 'rotateY(-180deg)' : 'rotateY(0deg)';
+
+      if (animate && i === movingLeafIdx) {
+        leaf.style.zIndex = String(TOTAL_LEAVES + 10);
+      } else if (isFlipped) {
+        leaf.style.zIndex = String(i + 1);
+      } else {
+        leaf.style.zIndex = String(TOTAL_LEAVES - i);
+      }
+    });
+
+    if (!animate) {
+      void bookSpread.offsetWidth;
+      bookSpread.classList.remove('no-transition');
+      leafElements.forEach(({ leaf }) => leaf.classList.remove('no-transition'));
+      isAnimating = false;
+    } else {
+      isAnimating = true;
+      animTimer = setTimeout(() => {
+        leafElements.forEach(({ leaf }, i) => {
+          const isFlipped = i < targetState;
+          leaf.style.zIndex = isFlipped ? String(i + 1) : String(TOTAL_LEAVES - i);
+        });
+        isAnimating = false;
+        animTimer = null;
+      }, FLIP_DURATION + 20);
+    }
+  }
+
+  // 7. 단면 모드 렌더링 및 3D 플립 전환
+  function renderSingleStatic(idx) {
+    singleBookWrap.innerHTML = '';
+    const card = document.createElement('div');
+    card.className = 'single-card';
+    const img = document.createElement('img');
+    img.src = PAGES[idx].src;
+    img.alt = PAGES[idx].title;
+    img.decoding = 'sync';
+    img.draggable = false;
+    card.appendChild(img);
+    singleBookWrap.appendChild(card);
+  }
+
+  function transitionSingleTo(targetIdx) {
+    if (targetIdx === singleIndex || targetIdx < 0 || targetIdx >= TOTAL_PAGES) return;
+    if (animTimer) {
+      clearTimeout(animTimer);
+      animTimer = null;
+    }
+
+    const direction = targetIdx > singleIndex ? 1 : -1;
+    const prevIdx = singleIndex;
+    singleIndex = targetIdx;
+    ensureAdjacentDecoded(singleIndex);
+    updateUI();
+
+    singleBookWrap.innerHTML = '';
+
+    const underCard = document.createElement('div');
+    underCard.className = 'single-card';
+    underCard.style.zIndex = '1';
+    const underImg = document.createElement('img');
+    underImg.src = PAGES[targetIdx].src;
+    underImg.alt = PAGES[targetIdx].title;
+    underImg.decoding = 'sync';
+    underImg.draggable = false;
+    underCard.appendChild(underImg);
+
+    const overCard = document.createElement('div');
+    overCard.className = 'single-card';
+    overCard.style.zIndex = '2';
+    overCard.style.transition = `transform ${FLIP_DURATION}ms ${getComputedStyle(document.documentElement).getPropertyValue('--flip-easing')}, opacity ${FLIP_DURATION}ms ease`;
+
+    const overImg = document.createElement('img');
+    overImg.src = PAGES[direction > 0 ? prevIdx : targetIdx].src;
+    overImg.alt = PAGES[direction > 0 ? prevIdx : targetIdx].title;
+    overImg.decoding = 'sync';
+    overImg.draggable = false;
+    overCard.appendChild(overImg);
+
+    if (direction > 0) {
+      singleBookWrap.appendChild(underCard);
+      singleBookWrap.appendChild(overCard);
+      overCard.style.transform = 'rotateY(0deg)';
+      overCard.style.opacity = '1';
+      void overCard.offsetWidth;
+      requestAnimationFrame(() => {
+        overCard.style.transform = 'rotateY(-115deg)';
+        overCard.style.opacity = '0.15';
+      });
+    } else {
+      underCard.firstChild.src = PAGES[prevIdx].src;
+      singleBookWrap.appendChild(underCard);
+      singleBookWrap.appendChild(overCard);
+      overCard.style.transform = 'rotateY(-115deg)';
+      overCard.style.opacity = '0.25';
+      void overCard.offsetWidth;
+      requestAnimationFrame(() => {
+        overCard.style.transform = 'rotateY(0deg)';
+        overCard.style.opacity = '1';
+      });
+    }
+
+    isAnimating = true;
+    animTimer = setTimeout(() => {
+      renderSingleStatic(singleIndex);
+      isAnimating = false;
+      animTimer = null;
+    }, FLIP_DURATION + 20);
+  }
+
+  // 8. 통합 내비게이션 API
+  function goNext() {
+    resetPanOnPageTurn();
+    if (isSingleMode) {
+      if (singleIndex < TOTAL_PAGES - 1) {
+        transitionSingleTo(singleIndex + 1);
+      }
+    } else {
+      if (spreadState < 4) {
+        const movingLeaf = spreadState;
+        spreadState += 1;
+        ensureAdjacentDecoded(spreadState * 2);
+        applyDesktopState(spreadState, true, movingLeaf);
+        updateUI();
+      }
+    }
+  }
+
+  function goPrev() {
+    resetPanOnPageTurn();
+    if (isSingleMode) {
+      if (singleIndex > 0) {
+        transitionSingleTo(singleIndex - 1);
+      }
+    } else {
+      if (spreadState > 0) {
+        const movingLeaf = spreadState - 1;
+        spreadState -= 1;
+        ensureAdjacentDecoded(spreadState * 2);
+        applyDesktopState(spreadState, true, movingLeaf);
+        updateUI();
+      }
+    }
+  }
+
+  function jumpToStep(stepIdx) {
+    resetPanOnPageTurn();
+    if (isSingleMode) {
+      transitionSingleTo(stepIdx);
+    } else {
+      if (stepIdx === spreadState) return;
+      if (Math.abs(stepIdx - spreadState) === 1) {
+        const movingLeaf = stepIdx > spreadState ? spreadState : stepIdx;
+        spreadState = stepIdx;
+        ensureAdjacentDecoded(spreadState * 2);
+        applyDesktopState(spreadState, true, movingLeaf);
+      } else {
+        const preState = stepIdx > spreadState ? stepIdx - 1 : stepIdx + 1;
+        applyDesktopState(preState, false);
+        const movingLeaf = stepIdx > preState ? preState : stepIdx;
+        spreadState = stepIdx;
+        ensureAdjacentDecoded(spreadState * 2);
+        requestAnimationFrame(() => {
+          applyDesktopState(spreadState, true, movingLeaf);
+        });
+      }
+      updateUI();
+    }
+  }
+
+  // 9. UI 및 페이지 번호·도트 업데이트
+  function updateUI() {
+    const maxStep = isSingleMode ? TOTAL_PAGES - 1 : 4;
+    const curStep = isSingleMode ? singleIndex : spreadState;
+
+    prevBtn.disabled = curStep <= 0;
+    sidePrevBtn.disabled = curStep <= 0;
+    nextBtn.disabled = curStep >= maxStep;
+    sideNextBtn.disabled = curStep >= maxStep;
+
+    if (isSingleMode) {
+      pageText.textContent = `${singleIndex + 1} / ${TOTAL_PAGES} 쪽`;
+      if (singleIndex === 0) pageSubText.textContent = '앞표지';
+      else if (singleIndex === TOTAL_PAGES - 1) pageSubText.textContent = '뒷표지';
+      else pageSubText.textContent = '단면 보기';
+    } else {
+      if (spreadState === 0) {
+        pageText.textContent = `1 / ${TOTAL_PAGES} 쪽`;
+        pageSubText.textContent = '앞표지';
+      } else if (spreadState === 4) {
+        pageText.textContent = `8 / ${TOTAL_PAGES} 쪽`;
+        pageSubText.textContent = '뒷표지';
+      } else {
+        const leftP = spreadState * 2;
+        const rightP = spreadState * 2 + 1;
+        pageText.textContent = `${leftP}–${rightP} / ${TOTAL_PAGES} 쪽`;
+        pageSubText.textContent = '양면 펼침';
+      }
+    }
+
+    pageDots.innerHTML = '';
+    const dotCount = isSingleMode ? TOTAL_PAGES : 5;
+    const dotLabels = isSingleMode
+      ? PAGES.map((p) => p.title)
+      : ['1쪽 (앞표지)', '2–3쪽', '4–5쪽', '6–7쪽', '8쪽 (뒷표지)'];
+
+    for (let i = 0; i < dotCount; i++) {
+      const dot = document.createElement('button');
+      dot.className = 'page-dot' + (i === curStep ? ' active' : '');
+      dot.title = dotLabels[i];
+      dot.setAttribute('aria-label', dotLabels[i]);
+      dot.addEventListener('click', (e) => {
+        e.stopPropagation();
+        jumpToStep(i);
+      });
+      pageDots.appendChild(dot);
+    }
+  }
+
+  // 10. 확대 / 축소 & 패닝 컨트롤
+  function updateZoomTransform(animate = true) {
+    if (!animate) zoomStage.classList.add('no-transition');
+    else zoomStage.classList.remove('no-transition');
+
+    if (zoomLevel <= 1) {
+      zoomLevel = 1;
+      panX = 0;
+      panY = 0;
+      viewport.classList.remove('is-zoomed');
+    } else {
+      viewport.classList.add('is-zoomed');
+      const maxPanX = (window.innerWidth * (zoomLevel - 1)) * 0.55;
+      const maxPanY = (window.innerHeight * (zoomLevel - 1)) * 0.55;
+      panX = Math.max(-maxPanX, Math.min(maxPanX, panX));
+      panY = Math.max(-maxPanY, Math.min(maxPanY, panY));
+    }
+
+    zoomStage.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoomLevel})`;
+    zoomResetBtn.textContent = `${Math.round(zoomLevel * 100)}%`;
+    zoomOutBtn.disabled = zoomLevel <= 1;
+    zoomInBtn.disabled = zoomLevel >= 2.5;
+  }
+
+  function resetPanOnPageTurn() {
+    if (zoomLevel > 1) {
+      panX = 0;
+      panY = 0;
+      updateZoomTransform(true);
+    }
+  }
+
+  function setZoom(newZoom) {
+    zoomLevel = Math.max(1, Math.min(2.5, Math.round(newZoom * 100) / 100));
+    updateZoomTransform(true);
+  }
+
+  zoomInBtn.addEventListener('click', () => setZoom(zoomLevel + 0.25));
+  zoomOutBtn.addEventListener('click', () => setZoom(zoomLevel - 0.25));
+  zoomResetBtn.addEventListener('click', () => setZoom(1));
+
+  viewport.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.15 : -0.15;
+    setZoom(zoomLevel + delta);
+  }, { passive: false });
+
+  viewport.addEventListener('dblclick', (e) => {
+    e.preventDefault();
+    if (zoomLevel > 1) setZoom(1);
+    else setZoom(1.85);
+  });
+
+  // 11. 마우스 클릭 / 실시간 물리 드래그 플립 / 터치 스와이프 & 패닝 통합 처리
+  let pointerActive = false;
+  let startX = 0;
+  let startY = 0;
+  let startPanX = 0;
+  let startPanY = 0;
+  let dragMode = null;
+  let activeDragLeafIdx = -1;
+  let lastProgress = 0;
+
+  viewport.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    pointerActive = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    startPanX = panX;
+    startPanY = panY;
+    dragMode = null;
+    activeDragLeafIdx = -1;
+    lastProgress = 0;
+
+    if (zoomLevel > 1) {
+      dragMode = 'pan';
+      viewport.classList.add('is-panning');
+    }
+    viewport.setPointerCapture(e.pointerId);
+  });
+
+  viewport.addEventListener('pointermove', (e) => {
+    if (!pointerActive) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (dragMode === 'pan') {
+      panX = startPanX + dx;
+      panY = startPanY + dy;
+      updateZoomTransform(false);
+      return;
+    }
+
+    if (!isSingleMode && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 0.8) {
+      if (!dragMode) {
+        if (dx < 0 && spreadState < 4) {
+          dragMode = 'flip-next';
+          activeDragLeafIdx = spreadState;
+        } else if (dx > 0 && spreadState > 0) {
+          dragMode = 'flip-prev';
+          activeDragLeafIdx = spreadState - 1;
+        }
+        if (activeDragLeafIdx >= 0) {
+          const { leaf } = leafElements[activeDragLeafIdx];
+          leaf.classList.add('no-transition');
+          leaf.style.zIndex = String(TOTAL_LEAVES + 10);
+          bookSpread.classList.add('no-transition');
+        }
+      }
+
+      if (dragMode === 'flip-next' && activeDragLeafIdx >= 0) {
+        const bookHalfW = bookSpread.offsetWidth / 2 || 320;
+        const progress = Math.max(0, Math.min(1, -dx / bookHalfW));
+        lastProgress = progress;
+        const angle = -180 * progress;
+        const { leaf, frontShade, backShade } = leafElements[activeDragLeafIdx];
+        leaf.style.transform = `rotateY(${angle}deg)`;
+        const shadeAlpha = Math.sin(progress * Math.PI) * 0.22;
+        frontShade.style.backgroundColor = `rgba(42, 22, 26, ${shadeAlpha})`;
+        backShade.style.backgroundColor = `rgba(42, 22, 26, ${shadeAlpha * 0.8})`;
+      } else if (dragMode === 'flip-prev' && activeDragLeafIdx >= 0) {
+        const bookHalfW = bookSpread.offsetWidth / 2 || 320;
+        const progress = Math.max(0, Math.min(1, dx / bookHalfW));
+        lastProgress = progress;
+        const angle = -180 + 180 * progress;
+        const { leaf, frontShade, backShade } = leafElements[activeDragLeafIdx];
+        leaf.style.transform = `rotateY(${angle}deg)`;
+        const shadeAlpha = Math.sin(progress * Math.PI) * 0.22;
+        frontShade.style.backgroundColor = `rgba(42, 22, 26, ${shadeAlpha * 0.8})`;
+        backShade.style.backgroundColor = `rgba(42, 22, 26, ${shadeAlpha})`;
+      }
+    }
+  });
+
+  function finishPointer(e) {
+    if (!pointerActive) return;
+    pointerActive = false;
+    viewport.classList.remove('is-panning');
+    if (viewport.hasPointerCapture(e.pointerId)) {
+      viewport.releasePointerCapture(e.pointerId);
+    }
+
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    const dist = Math.hypot(dx, dy);
+
+    if (dragMode === 'pan') {
+      updateZoomTransform(true);
+      return;
+    }
+
+    if (!isSingleMode && activeDragLeafIdx >= 0) {
+      const { leaf } = leafElements[activeDragLeafIdx];
+      leaf.classList.remove('no-transition');
+      bookSpread.classList.remove('no-transition');
+
+      if (dragMode === 'flip-next') {
+        if (lastProgress >= 0.18) {
+          spreadState += 1;
+          ensureAdjacentDecoded(spreadState * 2);
+          applyDesktopState(spreadState, true, activeDragLeafIdx);
+          updateUI();
+        } else {
+          applyDesktopState(spreadState, true, activeDragLeafIdx);
+        }
+      } else if (dragMode === 'flip-prev') {
+        if (lastProgress >= 0.18) {
+          spreadState -= 1;
+          ensureAdjacentDecoded(spreadState * 2);
+          applyDesktopState(spreadState, true, activeDragLeafIdx);
+          updateUI();
+        } else {
+          applyDesktopState(spreadState, true, activeDragLeafIdx);
+        }
+      }
+      return;
+    }
+
+    if (isSingleMode && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) goNext();
+      else goPrev();
+      return;
+    }
+
+    if (dist < 10 && zoomLevel === 1) {
+      const rect = viewport.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / rect.width;
+      if (relX >= 0.5) {
+        goNext();
+      } else {
+        goPrev();
+      }
+    }
+  }
+
+  viewport.addEventListener('pointerup', finishPointer);
+  viewport.addEventListener('pointercancel', finishPointer);
+
+  // 12. 버튼 & 키보드 & 툴바 이벤트
+  prevBtn.addEventListener('click', goPrev);
+  nextBtn.addEventListener('click', goNext);
+  sidePrevBtn.addEventListener('click', goPrev);
+  sideNextBtn.addEventListener('click', goNext);
+
+  petalToggleBtn.addEventListener('click', () => {
+    const isHidden = petalsLayer.classList.toggle('hidden');
+    petalToggleBtn.classList.toggle('active-toggle', !isHidden);
+  });
+
+  helpBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    helpPopover.classList.toggle('open');
+  });
+  closeHelpBtn.addEventListener('click', () => helpPopover.classList.remove('open'));
+  document.addEventListener('click', (e) => {
+    if (!helpPopover.contains(e.target) && e.target !== helpBtn) {
+      helpPopover.classList.remove('open');
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault();
+      goNext();
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      goPrev();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      jumpToStep(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      jumpToStep(isSingleMode ? TOTAL_PAGES - 1 : 4);
+    } else if (e.key === '+' || e.key === '=') {
+      e.preventDefault();
+      setZoom(zoomLevel + 0.25);
+    } else if (e.key === '-') {
+      e.preventDefault();
+      setZoom(zoomLevel - 0.25);
+    } else if (e.key === '0') {
+      e.preventDefault();
+      setZoom(1);
+    } else if (e.key === 'Escape') {
+      helpPopover.classList.remove('open');
+      if (zoomLevel > 1) setZoom(1);
+    }
+  });
+
+  let resizeRaf = null;
+  window.addEventListener('resize', () => {
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => {
+      recalculateLayout();
+    });
+  });
+
+  // 13. 초기화 실행
+  preloadAndDecodeAll();
+  initRosePetals();
+  buildDesktopLeaves();
+  recalculateLayout();
+  updateZoomTransform(false);
+})();
+</script>
+</body>
+</html>

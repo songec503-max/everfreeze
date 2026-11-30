@@ -13,7 +13,7 @@
     { id: 'artbook', tab: '아트북', desc: 'EVERFREEZE 아트, 설정 모음 - 제작: 세미',
       body: '<div class="ph-grid">' + ['캐릭터', '환경', '랜드마크', '키 비주얼'].map(t => `<div class="ph-frame"><b>${t}</b><span>아트북 이미지가 들어올 예정입니다.</span></div>`).join('') + '</div>' },
     { id: 'novel', tab: '그래픽노블', desc: 'EVERFREEZE 스토리 설명 - 제작: min',
-      body: '<div class="ph-frame tall"><b>그래픽노블</b><span>이 자리에 EVERFREEZE 그래픽노블이 들어올 예정입니다.</span></div>' },
+      body: '<div class="bd-book"><iframe src="assets/novel/index.html" title="EVERFREEZE 그래픽노블"></iframe><a class="bd-full" href="assets/novel/index.html" target="_blank" rel="noopener">크게 보기 ↗</a></div>' },
     { id: 'trailer', tab: '트레일러', desc: 'EVERFREEZE 소개 영상 - 제작: 빈',
       body: '<div class="bd-video"><iframe src="https://www.youtube-nocookie.com/embed/f6LTjlu6CyI?rel=0" title="EVERFREEZE 트레일러" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' }
   ];
@@ -119,7 +119,7 @@
       if (art('card')) { c.style.backgroundImage = art('card'); c.classList.add('img'); }
       c.append(h('span', 'bc-tab', p.tab), h('span', 'bc-in', p.desc));
       c.onclick = () => {
-        dMain.innerHTML = p.body; dCap.innerHTML = `<b>${p.tab}</b><span>${p.desc}</span>`;
+        dMain.innerHTML = p.body; detail.dataset.kind = p.id; dCap.innerHTML = `<b>${p.tab}</b><span>${p.desc}</span>`;
         room.classList.add('detail-on');
       };
       cards.append(c);
