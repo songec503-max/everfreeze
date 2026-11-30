@@ -30,7 +30,7 @@
     const t = h('div', 'gtip', TIPS[key]);
     UI.stage.append(t);
     requestAnimationFrame(() => t.classList.add('on'));
-    setTimeout(() => { t.classList.remove('on'); setTimeout(() => t.remove(), 500); }, 4200);
+    setTimeout(() => { t.classList.remove('on'); setTimeout(() => t.remove(), 500); }, 3000);
   }
   function note(text) { // 상황에 따른 도움말 (매번)
     UI.stage.querySelectorAll('.gtip').forEach(t => t.remove());

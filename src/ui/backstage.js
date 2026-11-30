@@ -10,15 +10,15 @@
 
   // 무대 뒤 작품 3개 (작업물이 오면 body 만 바꾸면 된다)
   const PAGES = [
-    { id: 'artbook', tab: '아트북', desc: '세 마을과 인물들을 그린 설정 그림 모음',
+    { id: 'artbook', tab: '아트북', desc: 'EVERFREEZE 아트, 설정 모음 - 제작: 세미',
       body: '<div class="ph-grid">' + ['캐릭터', '환경', '랜드마크', '키 비주얼'].map(t => `<div class="ph-frame"><b>${t}</b><span>아트북 이미지가 들어올 예정입니다.</span></div>`).join('') + '</div>' },
-    { id: 'novel', tab: '그래픽노블', desc: '봄 3일 이전, 클로버와 아리아의 이야기',
-      body: '<div class="ph-frame tall"><b>그래픽노블</b><span>이 자리에 EVERFREEZE 그래픽노블이 들어올 예정입니다.</span></div>' },
-    { id: 'trailer', tab: '트레일러', desc: 'EVERFREEZE 소개 영상',
-      body: '<div class="ph-frame wide"><b>트레일러</b><span>이 자리에 EVERFREEZE 트레일러 영상이 들어올 예정입니다.</span></div>' }
+    { id: 'novel', tab: '그래픽노블', desc: 'EVERFREEZE 스토리 설명 - 제작: min',
+      body: '<div class="bd-book"><iframe src="assets/novel/index.html" title="EVERFREEZE 그래픽노블"></iframe><a class="bd-full" href="assets/novel/index.html" target="_blank" rel="noopener">크게 보기 ↗</a></div>' },
+    { id: 'trailer', tab: '트레일러', desc: 'EVERFREEZE 소개 영상 - 제작: 빈',
+      body: '<div class="bd-video"><iframe src="https://www.youtube-nocookie.com/embed/f6LTjlu6CyI?rel=0" title="EVERFREEZE 트레일러" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' }
   ];
 
-  const T = { open: 1500, close: 1300, rise: 750 }; // 애니메이션 시간(ms)
+  const T = { open: 2000, close: 1600, rise: 750 }; // 애니메이션 시간(ms)
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   UI.initStageCurtain = function () {
@@ -31,8 +31,8 @@
     hang.append(ropes, sign);
     op.append(L, R, hang, val);
     // 커튼 그림(assets/opening/open-0~3: 닫힘 → 반쯤 → 묶임 → 다 걷힘)이 있으면 그림 장면으로 열고 닫는다
-    const FR = [0, 1, 2, 3].map(i => 'opening/open-' + i);
-    const frames = FR.every(k => EF.artHas(k)) ? FR.map(k => EF.artSrc(k)) : null;
+    const FR = []; for (let i = 0; EF.artHas('opening/open-' + i); i++) FR.push('opening/open-' + i); // 있는 만큼 (c1 → c8)
+    const frames = FR.length >= 2 ? FR.map(k => EF.artSrc(k)) : null;
     // 큰 커튼: 시작 화면 · 월드맵에서 그림 창 바깥까지 덮는다 (그림 창 위에 따로 놓음)
     let frameImg = null, big = null, bigLogo = null;
     if (frames) {
@@ -61,12 +61,12 @@
       document.body.classList.toggle('stage-closed', next !== 'play');
       onScroll(); // 애니메이션 중에 스크롤이 바뀌었으면 이어서 맞춘다
     }
-    const step = T.open / 5;
+    const step = frames ? T.open / frames.length : T.open / 5; // 몇 장이든 T.open(2초) 안에 다 연다
     const openDrapes = async () => {
       op.classList.remove('closed'); op.classList.add('opening');
       if (frames) {
         big.classList.remove('hide'); if (bigLogo) bigLogo.classList.add('gone');
-        const world = false, last = 3;
+        const world = false, last = frames.length - 1;
         for (let i = 1; i <= last; i++) { await wait(step); frameImg.src = frames[i]; op.classList.remove('shut'); }
         await wait(step); if (!world) big.classList.add('hide'); document.body.classList.toggle('big-world', world);
       }
@@ -75,7 +75,7 @@
     };
     const closeDrapes = async () => {
       op.classList.remove('open'); op.classList.add('closed');
-      if (frames) { frameImg.src = frames[3]; big.classList.remove('hide'); for (let i = 2; i >= 0; i--) { await wait(T.close / 4); frameImg.src = frames[i]; } op.classList.add('shut'); }
+      if (frames) { const n = frames.length; frameImg.src = frames[n - 1]; big.classList.remove('hide'); for (let i = n - 2; i >= 0; i--) { await wait(T.close / n); frameImg.src = frames[i]; } op.classList.add('shut'); }
       else await wait(T.close);
     };
 
@@ -119,13 +119,14 @@
       if (art('card')) { c.style.backgroundImage = art('card'); c.classList.add('img'); }
       c.append(h('span', 'bc-tab', p.tab), h('span', 'bc-in', p.desc));
       c.onclick = () => {
-        dMain.innerHTML = p.body; dCap.innerHTML = `<b>${p.tab}</b><span>${p.desc}</span>`;
+        dMain.innerHTML = p.body; detail.dataset.kind = p.id; dCap.innerHTML = `<b>${p.tab}</b><span>${p.desc}</span>`;
         room.classList.add('detail-on');
       };
       cards.append(c);
     });
-    close.onclick = () => room.classList.remove('detail-on');
-    detail.onclick = e => { if (e.target === detail) room.classList.remove('detail-on'); };
+    const shutDetail = () => { room.classList.remove('detail-on'); dMain.innerHTML = ''; }; // 닫으면 영상도 멈춘다
+    close.onclick = shutDetail;
+    detail.onclick = e => { if (e.target === detail) shutDetail(); };
     room.append(cards, detail);
     sec.append(gate, room);
     site.insertBefore(sec, foot);
@@ -134,15 +135,15 @@
     gate.onclick = async () => {
       if (sec.classList.contains('open')) return;
       sec.classList.add('open');
-      const fr = [0, 1, 2, 3].map(i => 'opening/open-' + i);
+      const fr = FR;
       setTimeout(() => room.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
-      if (fr.every(k => EF.artHas(k))) {
+      if (fr.length >= 2) {
         const cv = h('div', 'bs-curtain'), im = h('img'); im.src = EF.artSrc(fr[0]); im.alt = ''; cv.append(im); room.append(cv);
         await wait(800);
-        for (let i = 1; i < fr.length; i++) { im.src = EF.artSrc(fr[i]); cv.style.background = 'none'; await wait(T.open / 5); }
+        for (let i = 1; i < fr.length; i++) { im.src = EF.artSrc(fr[i]); cv.style.background = 'none'; await wait(T.open / fr.length); }
         cv.classList.add('gone'); await wait(400); cv.remove();
       }
     };
-    addEventListener('keydown', e => { if (e.key === 'Escape' && room.classList.contains('detail-on')) room.classList.remove('detail-on'); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && room.classList.contains('detail-on')) shutDetail(); });
   };
 })();
