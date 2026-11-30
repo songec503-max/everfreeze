@@ -18,7 +18,7 @@
       body: '<div class="bd-video"><iframe src="https://www.youtube-nocookie.com/embed/f6LTjlu6CyI?rel=0" title="EVERFREEZE 트레일러" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' }
   ];
 
-  const T = { open: 2000, close: 1600, rise: 750 }; // 애니메이션 시간(ms)
+  const T = { open: 1000, close: 1600, rise: 750 }; // open: 클릭 후 완전히 열릴 때까지 1초 // 애니메이션 시간(ms)
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   UI.initStageCurtain = function () {
@@ -61,7 +61,7 @@
       document.body.classList.toggle('stage-closed', next !== 'play');
       onScroll(); // 애니메이션 중에 스크롤이 바뀌었으면 이어서 맞춘다
     }
-    const step = frames ? T.open / frames.length : T.open / 5; // 몇 장이든 T.open(2초) 안에 다 연다
+    const step = frames ? T.open / frames.length : T.open / 5; // 몇 장이든 T.open(1초) 안에 다 연다
     const openDrapes = async () => {
       op.classList.remove('closed'); op.classList.add('opening');
       if (frames) {
@@ -80,7 +80,7 @@
     };
 
     // 시작: 로고가 줄에 끌려 올라가고 → 커튼이 걷힌다
-    const start = () => { if (C.state === 'title' && !C.busy) run(async () => { hang.classList.add('up'); await wait(T.rise); await openDrapes(); }, 'play').then(() => UI.onCurtainOpen && UI.onCurtainOpen()); }; // 처음 막이 열리면 안내 쪽지
+    const start = () => { if (C.state === 'title' && !C.busy) run(async () => { hang.classList.add('up'); if (!frames) await wait(T.rise); await openDrapes(); }, 'play').then(() => UI.onCurtainOpen && UI.onCurtainOpen()); }; // 처음 막이 열리면 안내 쪽지
     sign.onclick = e => { e.stopPropagation(); start(); };
     op.onclick = start; if (big) big.onclick = start;
     addEventListener('keydown', e => { if (C.state === 'title' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); start(); } });
