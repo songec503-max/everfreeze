@@ -45,7 +45,7 @@
 
   // 글 쪽지: '## 제목' · '*작은 글' · '---' 구분선 · 나머지는 문단
   R.note = v => {
-    const box = h('div', 'cv-note' + (v.center ? ' center' : '') + (v.cols2 ? ' cols2' : '') + (v.small ? ' small' : ''));
+    const box = h('div', 'cv-note' + (v.center ? ' center' : '') + (v.cols2 ? ' cols2' : '') + (v.small ? ' small' : '') + (v.mini ? ' mini' : ''));
     const sheet = h('div', 'n-sheet');
     v.lines.forEach(l => {
       if (l === '---') sheet.append(h('hr', 'n-rule'));
@@ -244,7 +244,10 @@
       const inner = h('div', 'cu-inner');
       [...cu.children].filter(c => !c.classList.contains('cu-blur') && !c.classList.contains('edge-back')).forEach(c => inner.append(c));
       cu.prepend(inner); cu.classList.add('with-desc');
-      cu.append(h('div', 'cu-desc', desc));
+      const d = h('div', 'cu-desc', desc); cu.append(d);
+      // 해설 문장은 3초 뒤 스르르 사라진다
+      setTimeout(() => d.classList.add('out'), 3000);
+      setTimeout(() => d.remove(), 3600);
     }
     // 돌아가기: 장면과 같은 하단 띠 + ▼
     const back = h('div', 'edge-back'); back.append(h('div', 'edge-arrow'));

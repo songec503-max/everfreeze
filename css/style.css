@@ -959,3 +959,11 @@ body[data-village="world"] #stage .curtain-img{inset:-12% -6.5% -2.5% -6.5%}
 .closeup.with-desc .cu-inner{position:absolute;inset:0;transform:scale(.8);transform-origin:50% 2%;display:flex}
 .closeup.with-desc .cu-inner>.cv-pic,.closeup.with-desc .cu-inner>[class^="cv-"]{flex:1}
 .closeup.with-desc .cu-desc{bottom:70px;max-width:80%;font-size:20px;padding:10px 24px}
+
+/* 클로즈업 해설 문장: 3초 뒤 사라짐 */
+.cu-desc.out{opacity:0;transition:opacity .6s ease;pointer-events:none}
+.closeup[data-view="v-menu"] .cv-note{overflow:hidden}
+.closeup[data-view="v-menu"] .n-line{font-size:15.5px;line-height:1.42;margin:0}
+.closeup[data-view="v-menu"] .n-title{font-size:21px;margin:2px 0}
+.closeup[data-view="v-menu"] .n-small{font-size:13px;margin-top:3px;line-height:1.35}
+.closeup[data-view="v-menu"] .n-rule{margin:5px 0}
