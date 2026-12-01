@@ -70,7 +70,7 @@
     blip('gband ' + kind, { top: rnd(0, innerHeight) + 'px', height: hgt + 'px' }, kind === 'gap' ? rnd(60, 140) : rnd(80, 200));
   }
   // 4단계부터: 커튼과 그림 창을 뺀 나머지(머리글·로고·설명 칸·무대 뒤·바닥글)가 제자리에서 조금씩 어긋나 멈춰 있다. 5단계는 더 크게.
-  const DRIFT_SEL = ['.stage-tags', '#masthead .logo', '#tagline', '#caption', '#ptitle', '#pintro', '#caption .tip', '.bs-enter', '.bs-cards', '#foot'];
+  const DRIFT_SEL = ['.stage-tags', '#masthead .mh-title', '#tagline', '#caption', '#ptitle', '#pintro', '#caption .tip', '.bs-enter', '.bs-cards', '#foot'];
   function drift(stage) {
     const k = stage >= 5 ? 1.8 : stage >= 4 ? 1 : 0;
     let seed = 11; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280 - .5; // 매번 같은 어긋남

@@ -1044,13 +1044,25 @@ body[data-village="world"] #stage .curtain-img{inset:-12% -6.5% -2.5% -6.5%}
 .nv-close:hover{transform:rotate(90deg)}
 body.novel-open{overflow:hidden}
 
+/* ===== 상단: 세 마을 관광 안내소 공식 홈페이지 (로고는 커튼 위의 큰 로고 하나만) ===== */
+#masthead.mh2{padding:0!important;overflow:hidden;text-align:left;background:linear-gradient(180deg,#fffaf2,#fbf1e2)!important;border:0;border-radius:0}
+#masthead.mh2::after{content:'';position:absolute;left:0;right:0;bottom:0;height:10px;background:radial-gradient(circle at 8px -2px,transparent 7px,#e9d3b4 7.5px,#e9d3b4 8.5px,transparent 9px) 0 0/16px 10px repeat-x}
+.mh2 .mh-top{display:flex;justify-content:space-between;align-items:center;padding:6px 30px;background:#7d3442;color:#f6e3d6;font-family:var(--serif);font-size:12.5px;letter-spacing:.04em}
+.mh2 .mh-main{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 30px 24px}
+.mh2 .mh-title{font-family:var(--serif);font-size:26px;font-weight:700;color:#7d3442;letter-spacing:.08em}
+.mh2 .mh-title small{display:block;font-size:11px;font-weight:400;letter-spacing:.38em;color:#b0916a;margin-top:3px}
+.mh2 .tagline{margin:0;font-family:var(--serif);font-size:15px;color:#8a6a52;text-align:right}
+
 </style>
 </head>
 <body>
 <div id="site">
-  <header id="masthead">
-    <div class="logo">EVERFREEZE</div>
-    <div class="tagline" id="tagline"></div>
+  <header id="masthead" class="mh2">
+    <div class="mh-top"><span class="mh-day">☀ 오늘 · 봄 3일 · 맑음 · 꽃가루 조금</span><span>세 마을 관광 안내소 공식 홈페이지</span></div>
+    <div class="mh-main">
+      <div class="mh-title">세 마을 관광 안내<small>TOURIST INFORMATION</small></div>
+      <div class="tagline" id="tagline"></div>
+    </div>
   </header>
   <main id="page">
     <div id="stagewrap"><div id="stage"></div></div>
@@ -1985,13 +1997,9 @@ body.novel-open{overflow:hidden}
     const mk = (src, cls, alt) => { const i = document.createElement('img'); i.src = src; i.className = cls; i.alt = alt || ''; i.draggable = false; return i; };
     if (logo) {
       document.querySelectorAll('.sign.logo .logo-txt').forEach(t => t.replaceWith(mk(logo, 'logo-img', 'EVERFREEZE')));
-      const ml = document.querySelector('#masthead .logo');
-      if (ml && !ml.querySelector('img')) { ml.textContent = ''; ml.append(mk(logo, 'logo-img mast', 'EVERFREEZE')); }
       document.body.classList.add('has-logo');
     }
     if (emb) {
-      const mh = document.getElementById('masthead');
-      if (mh && !mh.querySelector('.emblem')) { mh.append(mk(emb, 'emblem mast-l'), mk(emb, 'emblem mast-r')); }
       const cap = document.getElementById('caption'); if (cap && !cap.querySelector('.emblem')) cap.append(mk(emb, 'emblem cap'));
       const ft = document.getElementById('foot'); if (ft && !ft.querySelector('.emblem')) ft.prepend(mk(emb, 'emblem foot'));
       const bs = document.querySelector('.bs-head'); if (bs && !bs.querySelector('.emblem')) bs.prepend(mk(emb, 'emblem bs'));
@@ -3712,7 +3720,7 @@ body.novel-open{overflow:hidden}
     blip('gband ' + kind, { top: rnd(0, innerHeight) + 'px', height: hgt + 'px' }, kind === 'gap' ? rnd(60, 140) : rnd(80, 200));
   }
   // 4단계부터: 커튼과 그림 창을 뺀 나머지(머리글·로고·설명 칸·무대 뒤·바닥글)가 제자리에서 조금씩 어긋나 멈춰 있다. 5단계는 더 크게.
-  const DRIFT_SEL = ['.stage-tags', '#masthead .logo', '#tagline', '#caption', '#ptitle', '#pintro', '#caption .tip', '.bs-enter', '.bs-cards', '#foot'];
+  const DRIFT_SEL = ['.stage-tags', '#masthead .mh-title', '#tagline', '#caption', '#ptitle', '#pintro', '#caption .tip', '.bs-enter', '.bs-cards', '#foot'];
   function drift(stage) {
     const k = stage >= 5 ? 1.8 : stage >= 4 ? 1 : 0;
     let seed = 11; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280 - .5; // 매번 같은 어긋남
