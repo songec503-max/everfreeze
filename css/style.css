@@ -1023,3 +1023,14 @@ body[data-village="world"] #stage .curtain-img{inset:-12% -6.5% -2.5% -6.5%}
 .bd-full{position:absolute;right:10px;top:8px;z-index:2;font-family:var(--serif);font-size:14px;color:#6b3b2e;background:rgba(255,250,240,.9);padding:4px 10px;border-radius:999px;box-shadow:0 1px 3px rgba(60,40,20,.25);text-decoration:none}
 .bd-full:hover{background:#fff}
 .bs-detail[data-kind="novel"] .bd-panel,.bs-detail[data-kind="trailer"] .bd-panel{width:76%}
+
+/* 그래픽노블 보기 창: 사이트 안에서 화면 가득 */
+.novel-ovl{position:fixed;inset:0;z-index:200;background:rgba(40,26,16,.62);display:flex;align-items:center;justify-content:center;animation:bsRoomIn .3s ease-out}
+.nv-box{position:relative;width:min(96vw,1700px);height:94vh;display:flex;flex-direction:column;background:#f6ead2;border-radius:8px;box-shadow:inset 0 0 0 10px #c08a4c,0 20px 50px rgba(0,0,0,.4);padding:10px}
+.nv-bar{flex:none;display:flex;align-items:center;justify-content:center;gap:16px;height:44px;font-family:var(--serif);color:#3e2a1c;font-size:18px}
+.nv-bar span{color:#6a5040;font-size:15px}
+.nv-box iframe{flex:1;width:100%;border:0;border-radius:4px;background:#f7ece7}
+.nv-close{position:absolute;right:-14px;top:-14px;width:58px;height:58px;border:0;border-radius:50%;cursor:pointer;background:transparent center/100% 100% no-repeat;font-size:24px;color:#5a3a24;transition:transform .2s}
+.nv-close:not(.img){background-color:#f0e0c0;box-shadow:2px 3px 0 #c9b08a}
+.nv-close:hover{transform:rotate(90deg)}
+body.novel-open{overflow:hidden}

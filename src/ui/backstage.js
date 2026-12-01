@@ -10,10 +10,9 @@
 
   // 무대 뒤 작품 3개 (작업물이 오면 body 만 바꾸면 된다)
   const PAGES = [
-    { id: 'artbook', tab: '아트북', desc: 'EVERFREEZE 아트, 설정 모음 - 제작: 세미',
-      body: '<div class="ph-grid">' + ['캐릭터', '환경', '랜드마크', '키 비주얼'].map(t => `<div class="ph-frame"><b>${t}</b><span>아트북 이미지가 들어올 예정입니다.</span></div>`).join('') + '</div>' },
+    { id: 'artbook', tab: '아트북', desc: 'EVERFREEZE 아트, 설정 모음 - 제작: 세미', inPage: 'assets/artbook/index.html' },
     { id: 'novel', tab: '그래픽노블', desc: 'EVERFREEZE 스토리 설명 - 제작: min',
-      body: '<div class="bd-book"><iframe src="assets/novel/index.html" title="EVERFREEZE 그래픽노블"></iframe><a class="bd-full" href="assets/novel/index.html" target="_blank" rel="noopener">크게 보기 ↗</a></div>' },
+      inPage: 'assets/novel/index.html' },
     { id: 'trailer', tab: '트레일러', desc: 'EVERFREEZE 소개 영상 - 제작: 빈',
       body: '<div class="bd-video"><iframe src="https://www.youtube-nocookie.com/embed/f6LTjlu6CyI?rel=0" title="EVERFREEZE 트레일러" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' }
   ];
@@ -119,6 +118,7 @@
       if (art('card')) { c.style.backgroundImage = art('card'); c.classList.add('img'); }
       c.append(h('span', 'bc-tab', p.tab), h('span', 'bc-in', p.desc));
       c.onclick = () => {
+        if (p.inPage) return openBook(p); // 그래픽노블: 사이트 안에서 크게 펼쳐 보는 창
         dMain.innerHTML = p.body; detail.dataset.kind = p.id; dCap.innerHTML = `<b>${p.tab}</b><span>${p.desc}</span>`;
         room.classList.add('detail-on');
       };
@@ -126,6 +126,21 @@
     });
     const shutDetail = () => { room.classList.remove('detail-on'); dMain.innerHTML = ''; }; // 닫으면 영상도 멈춘다
     close.onclick = shutDetail;
+    // 그래픽노블 보기 창: 새 탭이 아니라 이 페이지 안에 화면 가득 펼친다 (닫기 ✕ · Esc · 바깥 클릭)
+    let book = null;
+    function openBook(p) {
+      book = h('div', 'novel-ovl');
+      const box = h('div', 'nv-box'), bar = h('div', 'nv-bar'), x = h('button', 'nv-close');
+      bar.innerHTML = `<b>${p.tab}</b><span>${p.desc}</span>`;
+      x.setAttribute('aria-label', '닫기');
+      if (art('close')) { x.style.backgroundImage = art('close'); x.classList.add('img'); } else x.textContent = '✕';
+      const fr = h('iframe'); fr.src = p.inPage; fr.title = 'EVERFREEZE ' + p.tab; fr.allow = 'fullscreen';
+      box.append(bar, fr, x); book.append(box); document.body.append(book);
+      document.body.classList.add('novel-open');
+      x.onclick = closeBook; book.onclick = e => { if (e.target === book) closeBook(); };
+      fr.onload = () => { try { fr.contentWindow.focus(); fr.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') closeBook(); }); } catch (e) {} };
+    }
+    function closeBook() { if (!book) return; book.remove(); book = null; document.body.classList.remove('novel-open'); }
     detail.onclick = e => { if (e.target === detail) shutDetail(); };
     room.append(cards, detail);
     sec.append(gate, room);
@@ -144,6 +159,6 @@
         cv.classList.add('gone'); await wait(400); cv.remove();
       }
     };
-    addEventListener('keydown', e => { if (e.key === 'Escape' && room.classList.contains('detail-on')) shutDetail(); });
+    addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (book) closeBook(); else if (room.classList.contains('detail-on')) shutDetail(); });
   };
 })();
