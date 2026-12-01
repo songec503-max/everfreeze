@@ -2330,10 +2330,10 @@ body.novel-open{overflow:hidden}
     const s = wrap.clientWidth / 1280;
     wrap.style.height = Math.round(720 * s) + 'px';
     stage.style.transform = `scale(${s})`;
-    // 큰 커튼: 그림 창보다 양옆 7%, 위로 버튼 줄까지 덮는다
+    // 큰 커튼: 그림 창보다 조금만 크게
     const big = document.querySelector('.big-curtain');
     if (big) { const W = wrap.offsetWidth, H = wrap.offsetHeight;
-      Object.assign(big.style, { left: (wrap.offsetLeft - W * .07) + 'px', top: (wrap.offsetTop - H * .1) + 'px', width: W * 1.14 + 'px', height: H * 1.2 + 'px' }); }
+      Object.assign(big.style, { left: (wrap.offsetLeft - W * .025) + 'px', top: (wrap.offsetTop - H * .04) + 'px', width: W * 1.05 + 'px', height: H * 1.06 + 'px' }); } // 그림 창보다 조금만 크게 (위쪽 글을 가리지 않게)
   };
 
   // 뒤로: 한 단계 위 장면(장소 → 마을 지도 → 월드맵)으로
