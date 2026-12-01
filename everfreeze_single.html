@@ -3485,10 +3485,9 @@ body.novel-open{overflow:hidden}
 
   // 무대 뒤 작품 3개 (작업물이 오면 body 만 바꾸면 된다)
   const PAGES = [
-    { id: 'artbook', tab: '아트북', desc: 'EVERFREEZE 아트, 설정 모음 - 제작: 세미',
-      body: '<div class="ph-grid">' + ['캐릭터', '환경', '랜드마크', '키 비주얼'].map(t => `<div class="ph-frame"><b>${t}</b><span>아트북 이미지가 들어올 예정입니다.</span></div>`).join('') + '</div>' },
+    { id: 'artbook', tab: '아트북', desc: 'EVERFREEZE 아트, 설정 모음 - 제작: 세미', inPage: 'assets/artbook/index.html' },
     { id: 'novel', tab: '그래픽노블', desc: 'EVERFREEZE 스토리 설명 - 제작: min',
-      body: '<div class="bd-book"></div>', inPage: true },
+      inPage: 'assets/novel/index.html' },
     { id: 'trailer', tab: '트레일러', desc: 'EVERFREEZE 소개 영상 - 제작: 빈',
       body: '<div class="bd-video"><iframe src="https://www.youtube-nocookie.com/embed/f6LTjlu6CyI?rel=0" title="EVERFREEZE 트레일러" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' }
   ];
@@ -3610,7 +3609,7 @@ body.novel-open{overflow:hidden}
       bar.innerHTML = `<b>${p.tab}</b><span>${p.desc}</span>`;
       x.setAttribute('aria-label', '닫기');
       if (art('close')) { x.style.backgroundImage = art('close'); x.classList.add('img'); } else x.textContent = '✕';
-      const fr = h('iframe'); fr.src = 'assets/novel/index.html'; fr.title = 'EVERFREEZE 그래픽노블';
+      const fr = h('iframe'); fr.src = p.inPage; fr.title = 'EVERFREEZE ' + p.tab; fr.allow = 'fullscreen';
       box.append(bar, fr, x); book.append(box); document.body.append(book);
       document.body.classList.add('novel-open');
       x.onclick = closeBook; book.onclick = e => { if (e.target === book) closeBook(); };
