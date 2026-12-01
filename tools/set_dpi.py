@@ -26,6 +26,7 @@ def chunks(b):
 
 def pack(fourcc, data): return fourcc + struct.pack('<I', len(data)) + data + (b'\x00' if len(data) & 1 else b'')
 
+KEEP = {'artbook': 72}  # 폴더별 예외: 아트북은 72dpi
 done = 0
 for p in sorted(root.rglob('*.webp')):
     b = p.read_bytes(); cs = [(f, d) for f, d in chunks(b) if f != b'EXIF']
@@ -35,6 +36,6 @@ for p in sorted(root.rglob('*.webp')):
         w, h = Image.open(p).size; has_alpha = any(f == b'ALPH' for f, _ in cs)
         flags = 0x08 | (0x10 if has_alpha else 0)
         vp8x = bytes([flags, 0, 0, 0]) + (w - 1).to_bytes(3, 'little') + (h - 1).to_bytes(3, 'little'); rest = cs
-    body = pack(b'VP8X', vp8x) + b''.join(pack(f, d) for f, d in rest) + pack(b'EXIF', exif_bytes(DPI))
+    body = pack(b'VP8X', vp8x) + b''.join(pack(f, d) for f, d in rest) + pack(b'EXIF', exif_bytes(KEEP.get(p.parent.name, DPI)))
     p.write_bytes(b'RIFF' + struct.pack('<I', 4 + len(body)) + b'WEBP' + body); done += 1
 print(done, 'files ->', DPI, 'dpi')
