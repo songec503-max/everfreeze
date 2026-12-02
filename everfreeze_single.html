@@ -1053,16 +1053,31 @@ body.novel-open{overflow:hidden}
 .mh2 .mh-title small{display:block;font-size:11px;font-weight:400;letter-spacing:.38em;color:#b0916a;margin-top:3px}
 .mh2 .tagline{margin:0;font-family:var(--serif);font-size:15px;color:#8a6a52;text-align:right}
 
+/* ===== 상단 (v3): 왼쪽 EVERFREEZE · 금색 선 · 오른쪽 [이야기]. 아이보리 네모 바탕 없음 ===== */
+#masthead.mh3{display:flex;align-items:center;gap:28px;padding:22px 6px 18px!important;background:none!important;border:0;box-shadow:none;border-radius:0;overflow:visible}
+#masthead.mh3::before,#masthead.mh3::after{display:none}
+.mh3 .mh-brand{display:flex;align-items:center;gap:14px;font-family:var(--serif);font-size:27px;font-weight:700;letter-spacing:.2em;color:#7d3442;white-space:nowrap}
+.mh3 .mh-orn{position:relative;width:30px;height:2px;background:#c9a05a}
+.mh3 .mh-orn::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;border:2px solid #c9a05a;background:#f6ecdc;transform:translate(-50%,-50%) rotate(45deg)}
+.mh3 .mh-line{flex:1;height:2px;background:linear-gradient(90deg,#c9a05a,#d9b878 50%,#c9a05a)}
+.mh3 .mh-nav{display:flex;align-items:center}
+.mh3 .mh-nav a{font-family:var(--serif)!important;font-size:22px!important;font-weight:700;color:#5a3a30;text-decoration:none;padding:6px 14px;border-radius:6px;transition:color .2s,background .2s}
+.mh3 .mh-nav a:hover{color:#7d3442;background:rgba(201,160,90,.15)}
+/* 아이보리 네모 바탕(종이 판) 없애기 */
+#page{background:none!important;box-shadow:none!important;border:0!important}
+/* 버튼 줄과 그림 창 사이 = 그림 창과 설명 칸 사이(22px) · 상단과 조금 더 떨어지게 */
+.stage-tags{margin-bottom:22px!important}
+#page{margin-top:26px!important}
+
 </style>
 </head>
 <body>
 <div id="site">
-  <header id="masthead" class="mh2">
-    <div class="mh-top"><span class="mh-day">☀ 오늘 · 봄 3일 · 맑음 · 꽃가루 조금</span><span>세 마을 관광 안내소 공식 홈페이지</span></div>
-    <div class="mh-main">
-      <div class="mh-title">세 마을 관광 안내<small>TOURIST INFORMATION</small></div>
-      <div class="tagline" id="tagline"></div>
-    </div>
+  <header id="masthead" class="mh3">
+    <div class="mh-brand"><span class="mh-orn"></span>EVERFREEZE<span class="mh-orn r"></span></div>
+    <div class="mh-line"></div>
+    <nav class="mh-nav"><a href="#" id="navStory">이야기</a></nav>
+    <div class="tagline" id="tagline" hidden></div>
   </header>
   <main id="page">
     <div id="stagewrap"><div id="stage"></div></div>
@@ -3623,6 +3638,9 @@ body.novel-open{overflow:hidden}
       x.onclick = closeBook; book.onclick = e => { if (e.target === book) closeBook(); };
       fr.onload = () => { try { fr.contentWindow.focus(); fr.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') closeBook(); }); } catch (e) {} };
     }
+    // 상단 [이야기] → 그래픽노블 보기 창
+    UI.openWork = id => { const p = PAGES.find(x => x.id === id); if (p) openBook(p); };
+    const ns = document.getElementById('navStory'); if (ns) ns.onclick = e => { e.preventDefault(); UI.openWork('novel'); };
     function closeBook() { if (!book) return; book.remove(); book = null; document.body.classList.remove('novel-open'); }
     detail.onclick = e => { if (e.target === detail) shutDetail(); };
     room.append(cards, detail);
@@ -3720,7 +3738,7 @@ body.novel-open{overflow:hidden}
     blip('gband ' + kind, { top: rnd(0, innerHeight) + 'px', height: hgt + 'px' }, kind === 'gap' ? rnd(60, 140) : rnd(80, 200));
   }
   // 4단계부터: 커튼과 그림 창을 뺀 나머지(머리글·로고·설명 칸·무대 뒤·바닥글)가 제자리에서 조금씩 어긋나 멈춰 있다. 5단계는 더 크게.
-  const DRIFT_SEL = ['.stage-tags', '#masthead .mh-title', '#tagline', '#caption', '#ptitle', '#pintro', '#caption .tip', '.bs-enter', '.bs-cards', '#foot'];
+  const DRIFT_SEL = ['.stage-tags', '#masthead .mh-brand', '#caption', '#ptitle', '#pintro', '#caption .tip', '.bs-enter', '.bs-cards', '#foot'];
   function drift(stage) {
     const k = stage >= 5 ? 1.8 : stage >= 4 ? 1 : 0;
     let seed = 11; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280 - .5; // 매번 같은 어긋남

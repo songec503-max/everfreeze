@@ -140,6 +140,9 @@
       x.onclick = closeBook; book.onclick = e => { if (e.target === book) closeBook(); };
       fr.onload = () => { try { fr.contentWindow.focus(); fr.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') closeBook(); }); } catch (e) {} };
     }
+    // 상단 [이야기] → 그래픽노블 보기 창
+    UI.openWork = id => { const p = PAGES.find(x => x.id === id); if (p) openBook(p); };
+    const ns = document.getElementById('navStory'); if (ns) ns.onclick = e => { e.preventDefault(); UI.openWork('novel'); };
     function closeBook() { if (!book) return; book.remove(); book = null; document.body.classList.remove('novel-open'); }
     detail.onclick = e => { if (e.target === detail) shutDetail(); };
     room.append(cards, detail);
