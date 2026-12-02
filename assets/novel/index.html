@@ -2,26 +2,30 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes" />
-<title>Everfreeze — 디지털 플립북</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+<title>Everfreeze — 인터랙티브 플립북</title>
 <style>
   :root {
-    --bg-cream: #f7ece7;
-    --bg-rose-tint: #eed9d4;
-    --bg-vignette: #d8bbb4;
-    --rose-primary: #e07a94;
-    --rose-deep: #b84d69;
-    --rose-soft: #f5b8c7;
-    --leaf-green: #6d8c5e;
-    --leaf-light: #93b07f;
-    --gold-accent: #c99e57;
-    --gold-light: #e7cb8f;
-    --text-dark: #4a3538;
-    --text-muted: #82676b;
-    --panel-bg: rgba(255, 250, 248, 0.88);
-    --panel-border: rgba(201, 158, 87, 0.38);
+    --bg-top: #f7eadc;
+    --bg-mid: #f2dfd0;
+    --bg-bot: #e6cbbd;
+    --parchment: #fdf7ef;
+    --parchment-dark: #efe1ce;
+    --gold: #c79a52;
+    --gold-light: #e7c98b;
+    --gold-dark: #8e672b;
+    --rose-deep: #b8445c;
+    --rose-main: #de6e86;
+    --rose-soft: #f5a8b8;
+    --rose-pale: #fde4ea;
+    --sage-dark: #49693a;
+    --sage-main: #6f9458;
+    --ink: #4a3531;
+    --ink-soft: #7b5f59;
     --flip-duration: 550ms;
-    --flip-easing: cubic-bezier(0.24, 0.82, 0.28, 1);
+    --flip-ease: cubic-bezier(0.645, 0.045, 0.355, 1.000);
+    --page-w: 420px;
+    --page-h: 594px;
   }
 
   * {
@@ -35,104 +39,147 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-    color: var(--text-dark);
-    background-color: var(--bg-cream);
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Nanum Myeongjo', sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse at 50% 18%, rgba(255, 250, 244, 0.92) 0%, rgba(248, 232, 217, 0.65) 45%, rgba(226, 196, 184, 0.85) 100%),
+      linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
     user-select: none;
-    -webkit-user-select: none;
   }
 
-  /* 배경 레이어: 따뜻한 엔틱 종이 질감 + 로즈 비네팅 */
-  .ambient-backdrop {
+  /* Subtle fairytale damask/paper grain backdrop */
+  body::before {
+    content: "";
     position: fixed;
     inset: 0;
-    z-index: 0;
-    background:
-      radial-gradient(circle at 50% 45%, rgba(255, 252, 250, 0.92) 0%, rgba(244, 228, 223, 0.88) 55%, rgba(216, 185, 178, 0.92) 100%),
-      repeating-linear-gradient(45deg, rgba(201, 158, 87, 0.03) 0px, rgba(201, 158, 87, 0.03) 2px, transparent 2px, transparent 8px);
     pointer-events: none;
+    z-index: 0;
+    background-image:
+      radial-gradient(circle at 20% 25%, rgba(245, 168, 184, 0.16) 0%, transparent 38%),
+      radial-gradient(circle at 80% 75%, rgba(199, 154, 82, 0.14) 0%, transparent 42%),
+      radial-gradient(circle at 82% 20%, rgba(245, 168, 184, 0.14) 0%, transparent 35%),
+      radial-gradient(circle at 18% 80%, rgba(111, 148, 88, 0.10) 0%, transparent 36%);
   }
 
-  /* 금빛 장식 테두리 프레임 */
-  .ambient-frame {
+  /* Decorative Botanical Rose Corner Garlands */
+  .rose-garland {
     position: fixed;
-    inset: 12px;
-    border: 1px solid rgba(201, 158, 87, 0.35);
-    border-radius: 16px;
-    box-shadow: inset 0 0 30px rgba(224, 122, 148, 0.08);
+    pointer-events: none;
+    z-index: 2;
+    width: clamp(135px, 16vw, 240px);
+    height: auto;
+    filter: drop-shadow(0 6px 14px rgba(120, 62, 74, 0.16));
+    opacity: 0.94;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .rose-garland.top-left {
+    top: -6px;
+    left: -6px;
+  }
+  .rose-garland.top-right {
+    top: -6px;
+    right: -6px;
+    transform: scaleX(-1);
+  }
+  .rose-garland.bottom-left {
+    bottom: 54px;
+    left: -6px;
+    transform: scaleY(-1);
+  }
+  .rose-garland.bottom-right {
+    bottom: 54px;
+    right: -6px;
+    transform: scale(-1, -1);
+  }
+
+  /* Floating Soft Rose Petals Canvas */
+  #petal-layer {
+    position: fixed;
+    inset: 0;
     pointer-events: none;
     z-index: 1;
-  }
-
-  /* 네 모서리 장미 덩굴 SVG 오브제 */
-  .rose-corner {
-    position: fixed;
-    width: clamp(130px, 16vw, 230px);
-    height: clamp(130px, 16vw, 230px);
-    z-index: 2;
-    pointer-events: none;
-    opacity: 0.92;
-    filter: drop-shadow(0 4px 10px rgba(138, 75, 92, 0.14));
-    transition: opacity 0.3s ease, transform 0.4s ease;
-  }
-  .rose-corner.top-left { top: 4px; left: 4px; }
-  .rose-corner.top-right { top: 4px; right: 4px; transform: scaleX(-1); }
-  .rose-corner.bottom-left { bottom: 4px; left: 4px; transform: scaleY(-1); }
-  .rose-corner.bottom-right { bottom: 4px; right: 4px; transform: scale(-1, -1); }
-
-  @media (max-width: 640px) {
-    .rose-corner {
-      width: 96px;
-      height: 96px;
-      opacity: 0.78;
-    }
-    .ambient-frame {
-      inset: 6px;
-    }
-  }
-
-  /* 은은하게 흩날리는 장미 꽃잎 파티클 컨테이너 */
-  .petals-layer {
-    position: fixed;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
     overflow: hidden;
-    transition: opacity 0.4s ease;
   }
-  .petals-layer.hidden {
-    opacity: 0;
-  }
-  .petal {
+  .floating-petal {
     position: absolute;
-    top: -30px;
-    width: 14px;
-    height: 18px;
-    background: radial-gradient(ellipse at 35% 30%, #ffd6e0 0%, #f29cb3 65%, #dc6f8c 100%);
-    border-radius: 65% 35% 60% 40% / 60% 45% 55% 40%;
-    opacity: 0.55;
-    box-shadow: 0 2px 6px rgba(184, 77, 105, 0.12);
-    animation: petalFall linear infinite;
+    top: -40px;
+    opacity: 0;
+    will-change: transform, opacity;
+    animation: petalDrift linear infinite;
   }
-  @keyframes petalFall {
+  @keyframes petalDrift {
     0% {
-      transform: translate3d(0, -20px, 0) rotate(0deg) rotateX(0deg);
+      transform: translate3d(0, -30px, 0) rotate(0deg) scale(0.85);
       opacity: 0;
     }
-    12% { opacity: 0.58; }
-    85% { opacity: 0.48; }
+    12% {
+      opacity: 0.55;
+    }
+    85% {
+      opacity: 0.45;
+    }
     100% {
-      transform: translate3d(var(--drift, 60px), 105vh, 0) rotate(320deg) rotateX(180deg);
+      transform: translate3d(var(--drift-x, 70px), calc(100vh + 50px), 0) rotate(var(--rot-end, 340deg)) scale(0.95);
       opacity: 0;
     }
   }
 
-  /* 메인 뷰포트 & 줌/패닝 래퍼 */
-  .viewport {
-    position: fixed;
-    inset: 0;
-    bottom: 72px;
+  /* Main App Layout */
+  .app-shell {
+    position: relative;
     z-index: 5;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Top Fairytale Crest Header */
+  .top-header {
+    width: 100%;
+    padding: 8px 16px 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    z-index: 10;
+    pointer-events: none;
+    flex-shrink: 0;
+  }
+  .crest-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 18px;
+    background: linear-gradient(180deg, rgba(253, 247, 239, 0.92), rgba(245, 231, 214, 0.88));
+    border: 1.5px solid rgba(199, 154, 82, 0.55);
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(114, 72, 62, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  .crest-title {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.06em;
+    color: var(--rose-deep);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .crest-sub {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    letter-spacing: 0.04em;
+    border-left: 1px solid rgba(199, 154, 82, 0.45);
+    padding-left: 10px;
+  }
+
+  /* Viewport Stage */
+  .stage-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -140,104 +187,210 @@
     touch-action: none;
     cursor: grab;
   }
-  .viewport.is-zoomed {
-    cursor: grab;
-  }
-  .viewport.is-panning {
+  .stage-viewport.is-panning {
     cursor: grabbing;
   }
 
-  .zoom-stage {
+  /* Zoom & Pan Transform Container */
+  .zoom-pan-layer {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     transform-origin: center center;
     will-change: transform;
-    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .zoom-stage.no-transition {
+  .zoom-pan-layer.no-transition {
     transition: none !important;
   }
 
-  /* 3D 플립북 무대 (양면 모드) */
-  .book-perspective {
+  /* Side Floating Navigation Arrows */
+  .side-nav-btn {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 25;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(199, 154, 82, 0.65);
+    background: linear-gradient(180deg, rgba(253, 247, 239, 0.94), rgba(242, 226, 207, 0.92));
+    color: var(--rose-deep);
+    box-shadow: 0 6px 18px rgba(95, 52, 58, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.18s ease, background 0.18s ease, opacity 0.2s ease, box-shadow 0.18s ease;
+  }
+  .side-nav-btn:hover:not(:disabled) {
+    transform: translateY(-50%) scale(1.08);
+    background: linear-gradient(180deg, #fffaf4, #fbe6ec);
+    box-shadow: 0 8px 22px rgba(184, 68, 92, 0.24);
+  }
+  .side-nav-btn:active:not(:disabled) {
+    transform: translateY(-50%) scale(0.96);
+  }
+  .side-nav-btn:disabled {
+    opacity: 0.28;
+    cursor: default;
+    pointer-events: none;
+  }
+  .side-nav-btn.prev { left: max(12px, 2vw); }
+  .side-nav-btn.next { right: max(12px, 2vw); }
+
+  /* =========================================================
+     BOOK 3D ENGINE — SPREAD MODE (DESKTOP / WIDE)
+     ========================================================= */
+  .book-spread-scene {
     position: relative;
-    perspective: 2400px;
-    perspective-origin: 50% 50%;
+    width: calc(var(--page-w) * 2);
+    height: var(--page-h);
+    perspective: 2600px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
-  .book-spread {
+  .book-spread-carriage {
     position: relative;
+    width: 100%;
+    height: 100%;
     transform-style: preserve-3d;
-    transition: transform var(--flip-duration) var(--flip-easing);
+    transition: transform var(--flip-duration) var(--flip-ease);
     will-change: transform;
   }
-  .book-spread.no-transition {
+  .book-spread-carriage.instant {
     transition: none !important;
   }
+  /* Centering shifts for single front cover (state 0) and single back cover (state 4) */
+  .book-spread-carriage.cover-front {
+    transform: translateX(calc(var(--page-w) * -0.5));
+  }
+  .book-spread-carriage.cover-back {
+    transform: translateX(calc(var(--page-w) * 0.5));
+  }
+  .book-spread-carriage.open-spread {
+    transform: translateX(0px);
+  }
 
-  /* 책 하단 부드러운 입체 그림자 */
-  .book-shadow {
+  /* Subtle ambient drop shadow under open book or single cover */
+  .book-drop-shadow {
     position: absolute;
-    bottom: -14px;
-    left: 2%;
-    right: 2%;
-    height: 26px;
-    background: radial-gradient(ellipse at center, rgba(74, 42, 48, 0.34) 0%, rgba(74, 42, 48, 0.12) 55%, transparent 78%);
-    filter: blur(6px);
+    top: 4px;
+    bottom: -8px;
+    border-radius: 6px;
+    background: radial-gradient(ellipse at center, rgba(68, 36, 40, 0.28) 0%, rgba(68, 36, 40, 0.12) 65%, transparent 82%);
+    filter: blur(8px);
     pointer-events: none;
-    transition: all var(--flip-duration) var(--flip-easing);
+    transition: left var(--flip-duration) var(--flip-ease), width var(--flip-duration) var(--flip-ease);
   }
-  /* 단독 표지일 때 그림자도 해당 표지 아래로 맞춤 */
-  .book-spread[data-state="0"] .book-shadow {
-    left: 51%;
-    right: 1%;
+  .book-spread-carriage.cover-front .book-drop-shadow {
+    left: var(--page-w);
+    width: var(--page-w);
   }
-  .book-spread[data-state="4"] .book-shadow {
-    left: 1%;
-    right: 51%;
+  .book-spread-carriage.cover-back .book-drop-shadow {
+    left: 0;
+    width: var(--page-w);
+  }
+  .book-spread-carriage.open-spread .book-drop-shadow {
+    left: 0;
+    width: calc(var(--page-w) * 2);
   }
 
-  /* 개별 종이 장 (Leaf: 앞면 + 뒷면) */
-  .leaf {
+  /* Center Spine Crease Shadow (visible only when open spread) */
+  .book-spine-crease {
     position: absolute;
     top: 0;
-    left: 50%;
-    width: 50%;
-    height: 100%;
+    bottom: 0;
+    left: calc(var(--page-w) - 18px);
+    width: 36px;
+    pointer-events: none;
+    z-index: 40;
+    background: linear-gradient(
+      to right,
+      rgba(52, 28, 30, 0) 0%,
+      rgba(52, 28, 30, 0.08) 32%,
+      rgba(35, 16, 18, 0.24) 50%,
+      rgba(52, 28, 30, 0.08) 68%,
+      rgba(52, 28, 30, 0) 100%
+    );
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .book-spread-carriage.open-spread .book-spine-crease {
+    opacity: 1;
+  }
+
+  /* Individual Physical Leaf (Sheet) */
+  .leaf-sheet {
+    position: absolute;
+    top: 0;
+    left: var(--page-w);
+    width: var(--page-w);
+    height: var(--page-h);
     transform-origin: left center;
     transform-style: preserve-3d;
-    transition: transform var(--flip-duration) var(--flip-easing);
+    transition: transform var(--flip-duration) var(--flip-ease);
     will-change: transform;
     cursor: pointer;
   }
-  .leaf.no-transition {
+  .leaf-sheet.no-anim {
     transition: none !important;
+  }
+  .leaf-sheet.flipped {
+    transform: rotateY(-180deg);
   }
 
   .leaf-face {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     overflow: hidden;
-    background-color: #fffdf9;
-    box-shadow: 0 2px 12px rgba(68, 38, 44, 0.14);
+    background-color: var(--parchment);
     transform: translateZ(0);
   }
 
-  .leaf-front {
-    transform: rotateY(0deg) translateZ(0.2px);
-    border-radius: 2px 10px 10px 2px;
+  /* Front (Right-hand recto page) */
+  .leaf-face.front {
+    border-radius: 2px 8px 8px 2px;
+    box-shadow:
+      inset 14px 0 22px -12px rgba(45, 24, 26, 0.22),
+      inset -1px 0 2px rgba(255, 255, 255, 0.7),
+      1px 0 0 rgba(215, 195, 172, 0.9),
+      2px 0 0 rgba(246, 237, 224, 0.95),
+      3px 0 0 rgba(208, 186, 162, 0.85);
+  }
+  /* Front cover gets clean hardcover border without stacked paper edge */
+  .leaf-face.front.is-front-cover {
+    border-radius: 4px 10px 10px 4px;
+    box-shadow:
+      inset 10px 0 18px -10px rgba(45, 24, 26, 0.28),
+      inset 0 0 0 1px rgba(199, 154, 82, 0.45),
+      0 10px 26px rgba(68, 36, 40, 0.22);
   }
 
-  .leaf-back {
-    transform: rotateY(180deg) translateZ(0.2px);
-    border-radius: 10px 2px 2px 10px;
+  /* Back (Left-hand verso page) */
+  .leaf-face.back {
+    transform: rotateY(180deg) translateZ(0);
+    border-radius: 8px 2px 2px 8px;
+    box-shadow:
+      inset -14px 0 22px -12px rgba(45, 24, 26, 0.22),
+      inset 1px 0 2px rgba(255, 255, 255, 0.7),
+      -1px 0 0 rgba(215, 195, 172, 0.9),
+      -2px 0 0 rgba(246, 237, 224, 0.95),
+      -3px 0 0 rgba(208, 186, 162, 0.85);
+  }
+  .leaf-face.back.is-back-cover {
+    border-radius: 10px 4px 4px 10px;
+    box-shadow:
+      inset -10px 0 18px -10px rgba(45, 24, 26, 0.28),
+      inset 0 0 0 1px rgba(199, 154, 82, 0.45),
+      0 10px 26px rgba(68, 36, 40, 0.22);
   }
 
   .leaf-face img {
@@ -246,1272 +399,1296 @@
     object-fit: fill;
     display: block;
     pointer-events: none;
-    -webkit-user-drag: none;
+    image-rendering: auto;
   }
 
-  /* 책 제본 골(Spine Gutter) 입체 명암 */
-  .leaf-front::after {
-    content: "";
+  /* Dynamic curl shading overlay during turn */
+  .leaf-shade {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      to right,
-      rgba(55, 32, 36, 0.22) 0%,
-      rgba(55, 32, 36, 0.06) 3.5%,
-      rgba(255, 255, 255, 0.12) 6%,
-      transparent 14%,
-      rgba(55, 32, 36, 0.04) 98%,
-      rgba(55, 32, 36, 0.14) 100%
-    );
     pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
   }
-  /* 1쪽 앞표지는 왼쪽이 책등 바깥 모서리이므로 골 명암을 옅게 조정 */
-  .leaf[data-leaf="0"] .leaf-front::after {
-    background: linear-gradient(
-      to right,
-      rgba(55, 32, 36, 0.16) 0%,
-      rgba(255, 255, 255, 0.18) 2.5%,
-      transparent 8%,
-      rgba(55, 32, 36, 0.06) 98%,
-      rgba(55, 32, 36, 0.16) 100%
-    );
+  .leaf-face.front .leaf-shade {
+    background: linear-gradient(to right, rgba(30, 15, 18, 0.28) 0%, rgba(255, 255, 255, 0.14) 18%, rgba(30, 15, 18, 0.12) 100%);
+  }
+  .leaf-face.back .leaf-shade {
+    background: linear-gradient(to left, rgba(30, 15, 18, 0.28) 0%, rgba(255, 255, 255, 0.14) 18%, rgba(30, 15, 18, 0.12) 100%);
+  }
+  .leaf-sheet.turning .leaf-shade {
+    opacity: 0.65;
   }
 
-  .leaf-back::after {
-    content: "";
+  /* Subtle corner page-curl hover hint */
+  .corner-hint {
     position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to left,
-      rgba(55, 32, 36, 0.22) 0%,
-      rgba(55, 32, 36, 0.06) 3.5%,
-      rgba(255, 255, 255, 0.12) 6%,
-      transparent 14%,
-      rgba(55, 32, 36, 0.04) 98%,
-      rgba(55, 32, 36, 0.14) 100%
-    );
+    bottom: 0;
+    width: 44px;
+    height: 44px;
     pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.22s ease;
   }
-  /* 8쪽 뒷표지 외곽 명암 */
-  .leaf[data-leaf="3"] .leaf-back::after {
-    background: linear-gradient(
-      to left,
-      rgba(55, 32, 36, 0.16) 0%,
-      rgba(255, 255, 255, 0.18) 2.5%,
-      transparent 8%,
-      rgba(55, 32, 36, 0.06) 98%,
-      rgba(55, 32, 36, 0.16) 100%
-    );
+  .leaf-face.front .corner-hint {
+    right: 0;
+    background: linear-gradient(135deg, transparent 52%, rgba(255, 248, 240, 0.65) 56%, rgba(199, 154, 82, 0.28) 100%);
+    border-top-left-radius: 10px;
+  }
+  .leaf-face.back .corner-hint {
+    left: 0;
+    background: linear-gradient(225deg, transparent 52%, rgba(255, 248, 240, 0.65) 56%, rgba(199, 154, 82, 0.28) 100%);
+    border-top-right-radius: 10px;
+  }
+  .leaf-sheet:hover .corner-hint {
+    opacity: 1;
   }
 
-  /* 책장 넘김 중 동적 명암 오버레이 */
-  .leaf-dynamic-shade {
-    position: absolute;
-    inset: 0;
-    background: rgba(42, 22, 26, 0);
-    pointer-events: none;
-    transition: background-color 0.15s linear;
-  }
-
-  /* 모바일/좁은 화면용 단면 플립북 컨테이너 */
-  .single-book-wrap {
+  /* =========================================================
+     BOOK 3D ENGINE — SINGLE PAGE MODE (MOBILE / NARROW)
+     ========================================================= */
+  .book-single-scene {
+    display: none;
     position: relative;
-    perspective: 1800px;
-    display: none;
+    width: var(--page-w);
+    height: var(--page-h);
+    perspective: 2200px;
+    border-radius: 8px;
+    box-shadow: 0 12px 30px rgba(68, 36, 40, 0.24);
   }
-  .single-book-wrap.active {
-    display: block;
-  }
-  .book-perspective.hidden {
-    display: none;
-  }
-
-  .single-card {
+  .single-under-layer,
+  .single-top-leaf {
     position: absolute;
     inset: 0;
-    border-radius: 10px;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
     overflow: hidden;
-    background: #fffdf9;
-    box-shadow: 0 10px 28px rgba(74, 42, 48, 0.22), 0 2px 6px rgba(74, 42, 48, 0.12);
-    transform-origin: left center;
-    backface-visibility: hidden;
-    will-change: transform, opacity;
+    background: var(--parchment);
   }
-  .single-card img {
+  .single-under-layer img,
+  .single-top-leaf img {
     width: 100%;
     height: 100%;
     object-fit: fill;
     display: block;
     pointer-events: none;
   }
-  .single-card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to right, rgba(55, 32, 36, 0.14) 0%, rgba(255, 255, 255, 0.12) 3%, transparent 10%);
-    pointer-events: none;
+  .single-top-leaf {
+    transform-origin: left center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    will-change: transform;
+    z-index: 3;
+    box-shadow: inset 10px 0 18px -10px rgba(45, 24, 26, 0.22);
+  }
+  .single-top-leaf.animating {
+    transition: transform var(--flip-duration) var(--flip-ease);
+  }
+  .single-top-leaf.origin-right {
+    transform-origin: right center;
   }
 
-  /* 좌우 플로팅 화살표 버튼 */
-  .side-nav-btn {
-    position: fixed;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 15;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 1px solid var(--panel-border);
-    background: var(--panel-bg);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    color: var(--rose-deep);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 4px 14px rgba(92, 52, 60, 0.14);
-    transition: all 0.2s ease;
-  }
-  .side-nav-btn:hover:not(:disabled) {
-    background: #fff;
-    color: var(--rose-primary);
-    transform: translateY(-50%) scale(1.08);
-    box-shadow: 0 6px 18px rgba(184, 77, 105, 0.22);
-  }
-  .side-nav-btn:active:not(:disabled) {
-    transform: translateY(-50%) scale(0.96);
-  }
-  .side-nav-btn:disabled {
-    opacity: 0.28;
-    cursor: not-allowed;
-  }
-  .side-nav-btn.prev { left: 16px; }
-  .side-nav-btn.next { right: 16px; }
+  /* Mode Switch Visibility */
+  body.mode-single .book-spread-scene { display: none; }
+  body.mode-single .book-single-scene { display: block; }
 
-  @media (max-width: 768px) {
-    .side-nav-btn {
-      width: 36px;
-      height: 36px;
-    }
-    .side-nav-btn.prev { left: 8px; }
-    .side-nav-btn.next { right: 8px; }
-  }
-
-  /* 하단 컨트롤 독 (Toolbar) */
+  /* =========================================================
+     BOTTOM CONTROL DOCK
+     ========================================================= */
   .bottom-dock {
-    position: fixed;
-    bottom: 14px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 20;
+    position: relative;
+    z-index: 30;
+    width: 100%;
+    padding: 6px 12px 10px;
     display: flex;
+    justify-content: center;
     align-items: center;
-    gap: 8px;
-    padding: 7px 14px;
-    border-radius: 999px;
-    background: var(--panel-bg);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--panel-border);
-    box-shadow: 0 6px 24px rgba(82, 46, 54, 0.15);
-    max-width: calc(100vw - 20px);
-    white-space: nowrap;
+    flex-shrink: 0;
   }
 
-  .dock-btn {
+  .dock-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 10px;
+    padding: 6px 14px;
+    background: linear-gradient(180deg, rgba(253, 247, 239, 0.96), rgba(243, 228, 210, 0.94));
+    border: 1.5px solid rgba(199, 154, 82, 0.62);
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(84, 46, 52, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+  }
+
+  .dock-group {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    height: 32px;
-    min-width: 32px;
-    padding: 0 8px;
-    border: none;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--text-dark);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
-  }
-  .dock-btn:hover:not(:disabled) {
-    background: rgba(224, 122, 148, 0.15);
-    color: var(--rose-deep);
-  }
-  .dock-btn:active:not(:disabled) {
-    transform: scale(0.94);
-  }
-  .dock-btn:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-  }
-  .dock-btn.active-toggle {
-    background: rgba(224, 122, 148, 0.2);
-    color: var(--rose-deep);
+    gap: 4px;
   }
 
   .dock-divider {
     width: 1px;
     height: 18px;
-    background: rgba(201, 158, 87, 0.35);
+    background: rgba(199, 154, 82, 0.42);
     margin: 0 2px;
   }
 
-  .page-indicator {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 6px;
-    font-size: 13px;
+  .dock-btn {
+    border: 1px solid rgba(199, 154, 82, 0.45);
+    background: rgba(255, 252, 247, 0.85);
+    color: var(--ink);
+    height: 30px;
+    min-width: 30px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 12.5px;
     font-weight: 600;
-    color: var(--text-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease, border-color 0.16s ease;
   }
-  .page-badge {
+  .dock-btn:hover:not(:disabled) {
+    background: var(--rose-pale);
+    border-color: var(--rose-main);
     color: var(--rose-deep);
-    font-weight: 700;
+    transform: translateY(-1px);
   }
-  .page-sub {
-    font-size: 11.5px;
-    color: var(--text-muted);
-    font-weight: 500;
+  .dock-btn:active:not(:disabled) {
+    transform: translateY(0);
+  }
+  .dock-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
   }
 
-  /* 페이지 점프 도트 인디케이터 */
+  .page-readout {
+    min-width: 122px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--rose-deep);
+    padding: 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .page-readout span {
+    font-weight: 500;
+    color: var(--ink-soft);
+    font-size: 11.5px;
+  }
+
   .page-dots {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 5px;
+    padding: 0 4px;
   }
   .page-dot {
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    border: none;
-    background: rgba(184, 77, 105, 0.25);
+    border: 1px solid var(--gold-dark);
+    background: rgba(255, 255, 255, 0.75);
     cursor: pointer;
     padding: 0;
-    transition: all 0.2s ease;
+    transition: transform 0.18s ease, background 0.18s ease, width 0.18s ease;
   }
   .page-dot:hover {
-    background: rgba(184, 77, 105, 0.6);
     transform: scale(1.25);
+    background: var(--rose-soft);
   }
   .page-dot.active {
     width: 18px;
     border-radius: 999px;
-    background: var(--rose-primary);
+    background: linear-gradient(90deg, var(--rose-main), var(--rose-deep));
+    border-color: var(--rose-deep);
   }
 
   .zoom-label {
-    min-width: 44px;
+    min-width: 46px;
     text-align: center;
-    font-size: 12.5px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  @media (max-width: 600px) {
-    .bottom-dock {
-      bottom: 10px;
-      padding: 6px 10px;
-      gap: 4px;
-    }
-    .page-dots, .page-sub, .hide-mobile {
-      display: none;
-    }
-    .dock-btn {
-      height: 30px;
-      min-width: 30px;
-      padding: 0 6px;
-    }
-  }
-
-  /* 상단 작은 타이틀 뱃지 */
-  .top-title-pill {
-    position: fixed;
-    top: 14px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 12;
-    padding: 4px 14px;
-    border-radius: 999px;
-    background: rgba(255, 250, 248, 0.76);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(201, 158, 87, 0.3);
     font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: var(--rose-deep);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    pointer-events: none;
-    opacity: 0.9;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    padding: 3px 6px;
+    border-radius: 999px;
+  }
+  .zoom-label:hover {
+    background: rgba(199, 154, 82, 0.18);
   }
 
-  /* 도움말 모달/툴팁 */
-  .help-popover {
+  /* Loading Curtain (fades instantly once all 8 images are decoded) */
+  #preload-overlay {
     position: fixed;
-    bottom: 64px;
-    left: 50%;
-    transform: translateX(-50%) translateY(8px);
-    z-index: 30;
-    background: rgba(255, 252, 250, 0.96);
-    backdrop-filter: blur(12px);
-    border: 1px solid var(--panel-border);
-    border-radius: 14px;
-    padding: 14px 18px;
-    box-shadow: 0 10px 30px rgba(74, 42, 48, 0.18);
-    font-size: 12.5px;
-    line-height: 1.65;
-    color: var(--text-dark);
-    width: min(340px, calc(100vw - 28px));
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-  }
-  .help-popover.open {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateX(-50%) translateY(0);
-  }
-  .help-popover h4 {
-    font-size: 13.5px;
-    color: var(--rose-deep);
-    margin-bottom: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .help-popover ul {
-    list-style: none;
+    inset: 0;
+    z-index: 999;
+    background: var(--parchment);
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    transition: opacity 0.28s ease, visibility 0.28s ease;
   }
-  .help-popover li strong {
-    color: var(--rose-deep);
+  #preload-overlay.ready {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
   }
+  .loader-ring {
+    width: 38px;
+    height: 38px;
+    border: 3px solid var(--rose-pale);
+    border-top-color: var(--rose-deep);
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Responsive Adjustments */
+  @media (max-width: 820px) {
+    .rose-garland {
+      width: 112px;
+      opacity: 0.78;
+    }
+    .rose-garland.bottom-left,
+    .rose-garland.bottom-right {
+      bottom: 66px;
+    }
+    .side-nav-btn {
+      width: 36px;
+      height: 36px;
+    }
+    .side-nav-btn.prev { left: 6px; }
+    .side-nav-btn.next { right: 6px; }
+    .dock-bar {
+      border-radius: 18px;
+      padding: 6px 10px;
+      gap: 5px 7px;
+    }
+    .page-dots {
+      display: none;
+    }
+    .crest-sub {
+      display: none;
+    }
+  }
+  /* 꽃잎 효과 끔 */
+  #petal-layer{display:none!important}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+  <defs>
+    <radialGradient id="roseOuterGrad" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#FFE6EC"/>
+      <stop offset="55%" stop-color="#F59BB0"/>
+      <stop offset="100%" stop-color="#C8526D"/>
+    </radialGradient>
+    <radialGradient id="roseMidGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFF2F5"/>
+      <stop offset="50%" stop-color="#F2859E"/>
+      <stop offset="100%" stop-color="#B33E58"/>
+    </radialGradient>
+    <radialGradient id="roseCoreGrad" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#FFD4DF"/>
+      <stop offset="65%" stop-color="#D95D79"/>
+      <stop offset="100%" stop-color="#8F2840"/>
+    </radialGradient>
+    <linearGradient id="leafGradA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B6D194"/>
+      <stop offset="55%" stop-color="#6F9656"/>
+      <stop offset="100%" stop-color="#436333"/>
+    </linearGradient>
+    <linearGradient id="leafGradB" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9EC07A"/>
+      <stop offset="60%" stop-color="#5B8245"/>
+      <stop offset="100%" stop-color="#375429"/>
+    </linearGradient>
+    <linearGradient id="goldStem" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7B9B5E"/>
+      <stop offset="100%" stop-color="#4A6838"/>
+    </linearGradient>
+  </defs>
+</svg>
 
-  <div class="ambient-backdrop"></div>
-  <div class="ambient-frame"></div>
 
-  <!-- 네 모서리 장미 덩굴 오브제 (SVG) -->
-  <svg class="rose-corner top-left" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <defs>
-      <radialGradient id="roseGradMain" cx="40%" cy="35%" r="65%">
-        <stop offset="0%" stop-color="#ffdce5"/>
-        <stop offset="55%" stop-color="#f297b0"/>
-        <stop offset="100%" stop-color="#c95a78"/>
-      </radialGradient>
-      <radialGradient id="roseGradSub" cx="40%" cy="35%" r="65%">
-        <stop offset="0%" stop-color="#ffe6ed"/>
-        <stop offset="60%" stop-color="#f5acc0"/>
-        <stop offset="100%" stop-color="#d46b88"/>
-      </radialGradient>
-      <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#9cb987"/>
-        <stop offset="100%" stop-color="#5d7c4f"/>
-      </linearGradient>
-    </defs>
-    <path d="M14 195 C18 135, 38 82, 84 46 C118 20, 158 14, 198 14" stroke="#b59457" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.75"/>
-    <path d="M22 155 C45 120, 75 95, 115 82" stroke="#8aa373" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.7"/>
-    <path d="M145 20 C115 42, 95 68, 86 105" stroke="#8aa373" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.7"/>
-    <path d="M32 136 C14 126, 12 106, 30 102 C44 112, 42 128, 32 136 Z" fill="url(#leafGrad)"/>
-    <path d="M62 88 C42 82, 38 62, 56 56 C70 66, 70 80, 62 88 Z" fill="url(#leafGrad)"/>
-    <path d="M104 48 C96 28, 112 16, 126 28 C124 44, 114 48, 104 48 Z" fill="url(#leafGrad)"/>
-    <path d="M148 26 C146 10, 164 4, 174 16 C168 28, 156 28, 148 26 Z" fill="url(#leafGrad)"/>
-    <path d="M74 68 C88 64, 98 76, 88 88 C76 86, 72 76, 74 68 Z" fill="url(#leafGrad)" opacity="0.88"/>
-    <g transform="translate(46, 46)">
-      <circle cx="0" cy="0" r="26" fill="url(#roseGradMain)"/>
-      <path d="M-18 -6 C-22 -20, -4 -26, 8 -18 C20 -24, 28 -8, 18 6 C24 18, 8 26, -6 18 C-20 22, -26 6, -18 -6 Z" fill="#f7adc1" opacity="0.75"/>
-      <path d="M-12 -4 C-14 -14, -2 -18, 6 -12 C14 -16, 18 -4, 12 4 C15 12, 4 17, -4 12 C-13 15, -17 4, -12 -4 Z" fill="#e27693" opacity="0.8"/>
-      <path d="M-6 -2 C-7 -8, 0 -10, 4 -6 C9 -8, 10 0, 6 4 C7 8, 1 10, -3 6 C-8 8, -9 1, -6 -2 Z" fill="#ffd9e3"/>
-      <circle cx="0" cy="0" r="3.5" fill="#c75271"/>
-    </g>
-    <g transform="translate(106, 26)">
-      <circle cx="0" cy="0" r="16" fill="url(#roseGradSub)"/>
-      <path d="M-10 -3 C-12 -11, -2 -14, 5 -10 C12 -13, 15 -4, 10 3 C12 10, 3 14, -4 10 C-11 12, -14 3, -10 -3 Z" fill="#e57f9b" opacity="0.75"/>
-      <circle cx="0" cy="0" r="4" fill="#ffe3eb"/>
-    </g>
-    <g transform="translate(26, 106)">
-      <circle cx="0" cy="0" r="16" fill="url(#roseGradSub)"/>
-      <path d="M-10 -3 C-12 -11, -2 -14, 5 -10 C12 -13, 15 -4, 10 3 C12 10, 3 14, -4 10 C-11 12, -14 3, -10 -3 Z" fill="#e57f9b" opacity="0.75"/>
-      <circle cx="0" cy="0" r="4" fill="#ffe3eb"/>
-    </g>
-    <circle cx="152" cy="18" r="6.5" fill="#f297b0"/>
-    <circle cx="18" cy="154" r="6.5" fill="#f297b0"/>
-    <path d="M84 22 L86 27 L91 29 L86 31 L84 36 L82 31 L77 29 L82 27 Z" fill="#d8ae63" opacity="0.85"/>
-    <path d="M24 76 L25.5 80 L29.5 81.5 L25.5 83 L24 87 L22.5 83 L18.5 81.5 L22.5 80 Z" fill="#d8ae63" opacity="0.85"/>
-  </svg>
+<!-- Preload & Decode Curtain -->
+<div id="preload-overlay">
+  <div class="loader-ring"></div>
+  <div style="font-size:13.5px; font-weight:600; color:#8e4a58;">Everfreeze 플립북 페이지를 준비하고 있습니다...</div>
+</div>
 
-  <svg class="rose-corner top-right" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M14 195 C18 135, 38 82, 84 46 C118 20, 158 14, 198 14" stroke="#b59457" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.75"/>
-    <path d="M32 136 C14 126, 12 106, 30 102 C44 112, 42 128, 32 136 Z" fill="url(#leafGrad)"/>
-    <path d="M62 88 C42 82, 38 62, 56 56 C70 66, 70 80, 62 88 Z" fill="url(#leafGrad)"/>
-    <path d="M104 48 C96 28, 112 16, 126 28 C124 44, 114 48, 104 48 Z" fill="url(#leafGrad)"/>
-    <g transform="translate(46, 46)">
-      <circle cx="0" cy="0" r="26" fill="url(#roseGradMain)"/>
-      <path d="M-18 -6 C-22 -20, -4 -26, 8 -18 C20 -24, 28 -8, 18 6 C24 18, 8 26, -6 18 C-20 22, -26 6, -18 -6 Z" fill="#f7adc1" opacity="0.75"/>
-      <path d="M-12 -4 C-14 -14, -2 -18, 6 -12 C14 -16, 18 -4, 12 4 C15 12, 4 17, -4 12 C-13 15, -17 4, -12 -4 Z" fill="#e27693" opacity="0.8"/>
-      <circle cx="0" cy="0" r="3.5" fill="#c75271"/>
-    </g>
-    <g transform="translate(106, 26)">
-      <circle cx="0" cy="0" r="16" fill="url(#roseGradSub)"/>
-      <circle cx="0" cy="0" r="4" fill="#ffe3eb"/>
-    </g>
-    <g transform="translate(26, 106)">
-      <circle cx="0" cy="0" r="16" fill="url(#roseGradSub)"/>
-      <circle cx="0" cy="0" r="4" fill="#ffe3eb"/>
-    </g>
-    <circle cx="152" cy="18" r="6.5" fill="#f297b0"/>
-    <circle cx="18" cy="154" r="6.5" fill="#f297b0"/>
-  </svg>
+<!-- Drifting Rose Petals Layer -->
+<div id="petal-layer" aria-hidden="true"></div>
 
-  <svg class="rose-corner bottom-left" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M14 195 C18 135, 38 82, 84 46 C118 20, 158 14, 198 14" stroke="#b59457" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.75"/>
-    <path d="M32 136 C14 126, 12 106, 30 102 C44 112, 42 128, 32 136 Z" fill="url(#leafGrad)"/>
-    <path d="M62 88 C42 82, 38 62, 56 56 C70 66, 70 80, 62 88 Z" fill="url(#leafGrad)"/>
-    <path d="M104 48 C96 28, 112 16, 126 28 C124 44, 114 48, 104 48 Z" fill="url(#leafGrad)"/>
-    <g transform="translate(46, 46)">
-      <circle cx="0" cy="0" r="26" fill="url(#roseGradMain)"/>
-      <path d="M-18 -6 C-22 -20, -4 -26, 8 -18 C20 -24, 28 -8, 18 6 C24 18, 8 26, -6 18 C-20 22, -26 6, -18 -6 Z" fill="#f7adc1" opacity="0.75"/>
-      <path d="M-12 -4 C-14 -14, -2 -18, 6 -12 C14 -16, 18 -4, 12 4 C15 12, 4 17, -4 12 C-13 15, -17 4, -12 -4 Z" fill="#e27693" opacity="0.8"/>
-      <circle cx="0" cy="0" r="3.5" fill="#c75271"/>
-    </g>
-    <g transform="translate(106, 26)">
-      <circle cx="0" cy="0" r="16" fill="url(#roseGradSub)"/>
-      <circle cx="0" cy="0" r="4" fill="#ffe3eb"/>
-    </g>
-    <g transform="translate(26, 106)">
-      <circle cx="0" cy="0" r="16" fill="url(#roseGradSub)"/>
-      <circle cx="0" cy="0" r="4" fill="#ffe3eb"/>
-    </g>
-  </svg>
+<!-- 4 Corner Botanical Rose Objets (Detailed Multi-Layered Rose Illustrations, Not Simple Shapes) -->
+<svg class="rose-garland top-left" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  
 
-  <svg class="rose-corner bottom-right" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M14 195 C18 135, 38 82, 84 46 C118 20, 158 14, 198 14" stroke="#b59457" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.75"/>
-    <path d="M32 136 C14 126, 12 106, 30 102 C44 112, 42 128, 32 136 Z" fill="url(#leafGrad)"/>
-    <path d="M62 88 C42 82, 38 62, 56 56 C70 66, 70 80, 62 88 Z" fill="url(#leafGrad)"/>
-    <path d="M104 48 C96 28, 112 16, 126 28 C124 44, 114 48, 104 48 Z" fill="url(#leafGrad)"/>
-    <g transform="translate(46, 46)">
-      <circle cx="0" cy="0" r="26" fill="url(#roseGradMain)"/>
-      <path d="M-18 -6 C-22 -20, -4 -26, 8 -18 C20 -24, 28 -8, 18 6 C24 18, 8 26, -6 18 C-20 22, -26 6, -18 -6 Z" fill="#f7adc1" opacity="0.75"/>
-      <path d="M-12 -4 C-14 -14, -2 -18, 6 -12 C14 -16, 18 -4, 12 4 C15 12, 4 17, -4 12 C-13 15, -17 4, -12 -4 Z" fill="#e27693" opacity="0.8"/>
-      <circle cx="0" cy="0" r="3.5" fill="#c75271"/>
-    </g>
-    <g transform="translate(106, 26)">
-      <circle cx="0" cy="0" r="16" fill="url(#roseGradSub)"/>
-      <circle cx="0" cy="0" r="4" fill="#ffe3eb"/>
-    </g>
-    <g transform="translate(26, 106)">
-      <circle cx="0" cy="0" r="16" fill="url(#roseGradSub)"/>
-      <circle cx="0" cy="0" r="4" fill="#ffe3eb"/>
-    </g>
-  </svg>
+  <!-- Organic Curling Vines -->
+  <path d="M12 185 C42 158, 66 112, 95 82 C126 50, 168 34, 224 16" stroke="url(#goldStem)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M58 134 C54 166, 36 196, 18 228" stroke="url(#goldStem)" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M128 58 C162 56, 194 44, 236 36" stroke="url(#goldStem)" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M98 84 C118 106, 126 132, 118 156" stroke="url(#goldStem)" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
 
-  <!-- 장미 꽃잎 파티클 레이어 -->
+  <!-- Botanical Serrated Rose Leaves with Midribs & Veins -->
+  <g transform="translate(115, 26) rotate(-18)">
+    <path d="M0 18 C14 2, 42 0, 62 16 C44 32, 16 32, 0 18 Z" fill="url(#leafGradA)" stroke="#3E5C2E" stroke-width="1"/>
+    <path d="M2 18 Q30 15 59 16" stroke="#DCEBC8" stroke-width="1" opacity="0.8"/>
+    <path d="M18 17 L26 9 M32 16 L41 9 M22 18 L30 25 M36 17 L44 24" stroke="#DCEBC8" stroke-width="0.75" opacity="0.65"/>
+  </g>
+  <g transform="translate(22, 112) rotate(68)">
+    <path d="M0 18 C14 2, 42 0, 62 16 C44 32, 16 32, 0 18 Z" fill="url(#leafGradB)" stroke="#3E5C2E" stroke-width="1"/>
+    <path d="M2 18 Q30 15 59 16" stroke="#DCEBC8" stroke-width="1" opacity="0.8"/>
+    <path d="M18 17 L26 9 M32 16 L41 9 M22 18 L30 25" stroke="#DCEBC8" stroke-width="0.75" opacity="0.65"/>
+  </g>
+  <g transform="translate(106, 86) rotate(36)">
+    <path d="M0 15 C12 1, 36 0, 52 14 C36 28, 12 28, 0 15 Z" fill="url(#leafGradA)" stroke="#3E5C2E" stroke-width="0.9"/>
+    <path d="M2 15 Q26 13 49 14" stroke="#DCEBC8" stroke-width="0.9" opacity="0.75"/>
+  </g>
+  <g transform="translate(82, 16) rotate(-42)">
+    <path d="M0 14 C11 1, 32 0, 46 13 C32 25, 11 25, 0 14 Z" fill="url(#leafGradB)" stroke="#3E5C2E" stroke-width="0.9"/>
+    <path d="M2 14 Q22 12 43 13" stroke="#DCEBC8" stroke-width="0.85" opacity="0.75"/>
+  </g>
+  <g transform="translate(16, 76) rotate(112)">
+    <path d="M0 14 C11 1, 32 0, 46 13 C32 25, 11 25, 0 14 Z" fill="url(#leafGradA)" stroke="#3E5C2E" stroke-width="0.9"/>
+    <path d="M2 14 Q22 12 43 13" stroke="#DCEBC8" stroke-width="0.85" opacity="0.75"/>
+  </g>
 
-  <!-- 상단 타이틀 뱃지 -->
-  <div class="top-title-pill">
-    <span>✿</span>
-    <span>Everfreeze</span>
-    <span>✿</span>
-  </div>
+  <!-- Main Blooming English Garden Rose (Top-Left Focal Blossom) -->
+  <g transform="translate(64, 64)">
+    <!-- Outer ruffled petals -->
+    <path d="M0 -44 C22 -46, 42 -28, 40 -6 C38 14, 18 22, 0 18 C-18 22, -38 14, -40 -6 C-42 -28, -22 -46, 0 -44 Z" fill="url(#roseOuterGrad)" stroke="#A63852" stroke-width="0.9"/>
+    <path d="M-42 -10 C-48 12, -34 38, -10 42 C8 45, 22 32, 18 16 C4 26, -24 18, -42 -10 Z" fill="url(#roseOuterGrad)" stroke="#A63852" stroke-width="0.9"/>
+    <path d="M42 -10 C48 12, 34 38, 10 42 C-8 45, -22 32, -18 16 C-4 26, 24 18, 42 -10 Z" fill="url(#roseOuterGrad)" stroke="#A63852" stroke-width="0.9"/>
+    <!-- Middle cup petals -->
+    <path d="M-28 -18 C-14 -34, 14 -34, 28 -18 C34 -4, 24 16, 0 18 C-24 16, -34 -4, -28 -18 Z" fill="url(#roseMidGrad)" stroke="#9C314A" stroke-width="0.85"/>
+    <path d="M-26 4 C-22 24, -4 32, 16 24 C28 18, 30 2, 22 -8 C12 8, -12 10, -26 4 Z" fill="url(#roseMidGrad)" stroke="#9C314A" stroke-width="0.85"/>
+    <path d="M24 -12 C12 -26, -14 -24, -22 -8 C-26 2, -14 14, 2 12 C16 10, 28 -2, 24 -12 Z" fill="url(#roseOuterGrad)" stroke="#9C314A" stroke-width="0.8"/>
+    <!-- Inner spiral rose heart -->
+    <path d="M-14 -6 C-8 -18, 10 -18, 15 -6 C18 4, 8 12, -2 11 C-12 10, -17 1, -14 -6 Z" fill="url(#roseCoreGrad)" stroke="#852239" stroke-width="0.8"/>
+    <path d="M-8 -4 C-3 -11, 7 -10, 9 -3 C10 3, 3 7, -3 6 C-8 5, -10 0, -8 -4 Z" fill="#FFE8EE" stroke="#9C314A" stroke-width="0.75"/>
+    <path d="M-4 -2 C-1 -6, 4 -5, 5 -1 C5 2, 1 4, -2 3" stroke="#852239" stroke-width="0.9" stroke-linecap="round"/>
+  </g>
 
-  <!-- 좌우 플로팅 이동 버튼 -->
-  <button class="side-nav-btn prev" id="sidePrevBtn" aria-label="이전 페이지" title="이전 페이지 (←)">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-  </button>
-  <button class="side-nav-btn next" id="sideNextBtn" aria-label="다음 페이지" title="다음 페이지 (→)">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-  </button>
+  <!-- Secondary Half-Open Rosebud (Upper Right of Garland) -->
+  <g transform="translate(154, 34) rotate(22)">
+    <path d="M-10 10 L-16 22 L-4 14 L0 25 L4 14 L16 22 L10 10 Z" fill="#5A8044" stroke="#395429" stroke-width="0.8"/>
+    <path d="M-15 6 C-18 -10, -6 -22, 0 -22 C6 -22, 18 -10, 15 6 C12 15, -12 15, -15 6 Z" fill="url(#roseOuterGrad)" stroke="#A63852" stroke-width="0.85"/>
+    <path d="M-9 3 C-10 -8, -2 -16, 2 -15 C8 -13, 11 -3, 8 5 C4 10, -6 9, -9 3 Z" fill="url(#roseMidGrad)" stroke="#942C44" stroke-width="0.75"/>
+    <path d="M-4 -1 C-3 -7, 3 -7, 4 -1 C4 3, -3 3, -4 -1 Z" fill="#FFE6EC"/>
+  </g>
 
-  <!-- 메인 책 뷰포트 -->
-  <main class="viewport" id="viewport">
-    <div class="zoom-stage" id="zoomStage">
-      <!-- 데스크톱 양면 펼침 3D 책 -->
-      <div class="book-perspective" id="bookPerspective">
-        <div class="book-spread" id="bookSpread" data-state="0">
-          <div class="book-shadow"></div>
+  <!-- Secondary Rosebud (Lower Left of Garland) -->
+  <g transform="translate(34, 156) rotate(-32)">
+    <path d="M-9 9 L-14 20 L-3 13 L0 22 L3 13 L14 20 L9 9 Z" fill="#5A8044" stroke="#395429" stroke-width="0.8"/>
+    <path d="M-13 5 C-15 -9, -5 -19, 0 -19 C5 -19, 15 -9, 13 5 C10 13, -10 13, -13 5 Z" fill="url(#roseOuterGrad)" stroke="#A63852" stroke-width="0.85"/>
+    <path d="M-7 2 C-8 -7, -1 -14, 2 -13 C7 -11, 9 -2, 6 4 C3 8, -5 7, -7 2 Z" fill="url(#roseMidGrad)" stroke="#942C44" stroke-width="0.75"/>
+  </g>
+
+  <!-- Detached Loose Rose Petals -->
+  <path d="M196 58 C206 54, 214 62, 208 70 C202 76, 192 70, 196 58 Z" fill="url(#roseOuterGrad)" stroke="#B8445C" stroke-width="0.6" opacity="0.85"/>
+  <path d="M68 188 C78 185, 84 194, 77 201 C71 206, 62 199, 68 188 Z" fill="url(#roseOuterGrad)" stroke="#B8445C" stroke-width="0.6" opacity="0.8"/>
+</svg>
+
+<svg class="rose-garland top-right" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <use href="#garland-clone"/>
+</svg>
+<svg class="rose-garland bottom-left" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <use href="#garland-clone"/>
+</svg>
+<svg class="rose-garland bottom-right" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <use href="#garland-clone"/>
+</svg>
+
+<div class="app-shell">
+  <!-- Top Header -->
+  <header class="top-header">
+    <div class="crest-pill">
+      <!-- Miniature Rose & Clover Crest SVG -->
+      <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M16 5 C21 5, 25 9, 25 14 C25 20, 20 24, 16 24 C12 24, 7 20, 7 14 C7 9, 11 5, 16 5 Z" fill="#F2859E" stroke="#9E334B" stroke-width="1.2"/>
+        <path d="M11 12 C13 8, 19 8, 21 12 C22 16, 19 19, 16 19 C13 19, 10 16, 11 12 Z" fill="#FFD9E2" stroke="#9E334B" stroke-width="1"/>
+        <path d="M14 13 C15 11, 17 11, 18 13 C18 15, 16 16, 15 15" stroke="#8C263E" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M9 22 C5 23, 3 26, 5 28 C8 29, 11 26, 11 23" fill="#6F9656" stroke="#3D592D" stroke-width="1"/>
+        <path d="M23 22 C27 23, 29 26, 27 28 C24 29, 21 26, 21 23" fill="#6F9656" stroke="#3D592D" stroke-width="1"/>
+      </svg>
+      <span class="crest-title">Everfreeze</span>
+      <span class="crest-sub">클릭 · 드래그 · 방향키로 책장을 넘겨보세요</span>
+    </div>
+  </header>
+
+  <!-- Main Interactive Stage -->
+  <main class="stage-viewport" id="stage-viewport">
+    <button class="side-nav-btn prev" id="side-prev" type="button" title="이전 페이지 (←)" aria-label="이전 페이지">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+
+    <div class="zoom-pan-layer" id="zoom-pan-layer">
+      <!-- Desktop / Wide Screen Spread Book -->
+      <div class="book-spread-scene" id="book-spread-scene">
+        <div class="book-spread-carriage cover-front" id="book-carriage">
+          <div class="book-drop-shadow"></div>
+          <div class="book-spine-crease"></div>
+          <!-- 4 Physical Leaves (8 Pages) will be injected here in exact order -->
         </div>
       </div>
 
-      <!-- 모바일/좁은 화면 단면 플립북 -->
-      <div class="single-book-wrap" id="singleBookWrap"></div>
+      <!-- Mobile / Narrow Screen Single Page Book -->
+      <div class="book-single-scene" id="book-single-scene">
+        <div class="single-under-layer" id="single-under-layer"></div>
+        <div class="single-top-leaf" id="single-top-leaf"></div>
+      </div>
     </div>
+
+    <button class="side-nav-btn next" id="side-next" type="button" title="다음 페이지 (→)" aria-label="다음 페이지">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
   </main>
 
-  <!-- 도움말 팝오버 -->
-  <div class="help-popover" id="helpPopover" role="dialog" aria-label="조작 안내">
-    <h4>
-      <span>책 넘김 & 보기 조작법</span>
-      <button class="dock-btn" id="closeHelpBtn" style="height:24px;min-width:24px;padding:0;">✕</button>
-    </h4>
-    <ul>
-      <li><strong>페이지 넘기기:</strong> 좌우 페이지 클릭/드래그, 터치 스와이프, 키보드 방향키(← / →)</li>
-      <li><strong>확대 / 축소:</strong> 하단 + / − 버튼, 화면 더블클릭, 또는 마우스 휠</li>
-      <li><strong>확대 후 이동:</strong> 화면을 마우스나 손가락으로 드래그하여 이동</li>
-    </ul>
-  </div>
+  <!-- Bottom Control Dock -->
+  <footer class="bottom-dock">
+    <div class="dock-bar">
+      <div class="dock-group">
+        <button class="dock-btn" id="btn-first" type="button" title="첫 페이지 (앞표지)">처음</button>
+        <button class="dock-btn" id="btn-prev" type="button" title="이전 페이지">◀ 이전</button>
+      </div>
 
-  <!-- 하단 컨트롤 바 -->
-  <nav class="bottom-dock" aria-label="플립북 컨트롤">
-    <button class="dock-btn" id="prevBtn" title="이전 페이지 (←)" aria-label="이전 페이지">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-    </button>
+      <div class="page-readout" id="page-readout">1 / 8 쪽 <span>(앞표지)</span></div>
+      <div class="page-dots" id="page-dots"></div>
 
-    <div class="page-indicator">
-      <span class="page-badge" id="pageText">1 / 8 쪽</span>
-      <span class="page-sub" id="pageSubText">앞표지</span>
-      <div class="page-dots" id="pageDots"></div>
+      <div class="dock-group">
+        <button class="dock-btn" id="btn-next" type="button" title="다음 페이지">다음 ▶</button>
+        <button class="dock-btn" id="btn-last" type="button" title="마지막 페이지 (뒷표지)">마지막</button>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <div class="dock-group">
+        <button class="dock-btn" id="btn-zoom-out" type="button" title="축소 (-)">−</button>
+        <span class="zoom-label" id="zoom-label" title="클릭 시 100% 초기화">100%</span>
+        <button class="dock-btn" id="btn-zoom-in" type="button" title="확대 (+)">+</button>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <div class="dock-group">
+        <button class="dock-btn" id="btn-mode" type="button" title="양면/단면 보기 전환">양면</button>
+        <button class="dock-btn" id="btn-fullscreen" type="button" title="전체화면 전환">⛶</button>
+      </div>
     </div>
-
-    <button class="dock-btn" id="nextBtn" title="다음 페이지 (→)" aria-label="다음 페이지">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-    </button>
-
-    <div class="dock-divider"></div>
-
-    <button class="dock-btn" id="zoomOutBtn" title="축소 (−)" aria-label="축소">−</button>
-    <button class="dock-btn zoom-label" id="zoomResetBtn" title="100% 원래 크기로 초기화">100%</button>
-    <button class="dock-btn" id="zoomInBtn" title="확대 (+)" aria-label="확대">+</button>
-
-    <div class="dock-divider hide-mobile"></div>
-    <button class="dock-btn" id="helpBtn" title="조작 도움말" aria-label="조작 도움말">?</button>
-  </nav>
+  </footer>
+</div>
 
 <script>
 (() => {
-  // 1. 페이지 데이터 (순서 엄격 유지: 1쪽 표지 ~ 8쪽 뒷표지)
-  const PAGES = [
-  { pageNum: 1, title: "앞표지 (1쪽)", src: "p1.webp" },
-  { pageNum: 2, title: "2쪽", src: "p2.webp" },
-  { pageNum: 3, title: "3쪽", src: "p3.webp" },
-  { pageNum: 4, title: "4쪽", src: "p4.webp" },
-  { pageNum: 5, title: "5쪽", src: "p5.webp" },
-  { pageNum: 6, title: "6쪽", src: "p6.webp" },
-  { pageNum: 7, title: "7쪽", src: "p7.webp" },
-  { pageNum: 8, title: "뒷표지 (8쪽)", src: "p8.webp" }
-];
+  // Exact 8-page sequence locked: 앞표지(1) -> 1.jpg(2) -> 2.jpg(3) -> 3.jpg(4) -> 4.jpg(5) -> 5.jpg(6) -> 6.png(7) -> 뒷표지(8)
+  const PAGES = [{"index": 0, "pageNum": 1, "label": "앞표지", "cover": "front", "src": "p1.webp", "width": 723, "height": 1024}, {"index": 1, "pageNum": 2, "label": "1쪽", "cover": null, "src": "p2.webp", "width": 723, "height": 1024}, {"index": 2, "pageNum": 3, "label": "2쪽", "cover": null, "src": "p3.webp", "width": 723, "height": 1024}, {"index": 3, "pageNum": 4, "label": "3쪽", "cover": null, "src": "p4.webp", "width": 723, "height": 1024}, {"index": 4, "pageNum": 5, "label": "4쪽", "cover": null, "src": "p5.webp", "width": 723, "height": 1024}, {"index": 5, "pageNum": 6, "label": "5쪽", "cover": null, "src": "p6.webp", "width": 723, "height": 1024}, {"index": 6, "pageNum": 7, "label": "6쪽", "cover": null, "src": "p7.webp", "width": 1054, "height": 1492}, {"index": 7, "pageNum": 8, "label": "뒷표지", "cover": "back", "src": "p8.webp", "width": 723, "height": 1024}];
 
-  const TOTAL_PAGES = PAGES.length; // 8
-  const TOTAL_LEAVES = TOTAL_PAGES / 2; // 4 (Leaf 0: 1-2, Leaf 1: 3-4, Leaf 2: 5-6, Leaf 3: 7-8)
-  const A4_RATIO = 210 / 297; // A4 세로 비율 (0.70707...)
-  const FLIP_DURATION = 550; // ms (0.55초 전환·유지시간 동기화)
-  const MOBILE_BREAKPOINT = 860;
+  // Clone top-left botanical rose SVG into the other 3 corners
+  const topLeftSvg = document.querySelector('.rose-garland.top-left');
+  if (topLeftSvg) {
+    const innerMarkup = topLeftSvg.innerHTML;
+    document.querySelectorAll('.rose-garland.top-right, .rose-garland.bottom-left, .rose-garland.bottom-right').forEach(el => {
+      el.innerHTML = innerMarkup;
+    });
+  }
 
-  let isSingleMode = window.innerWidth < MOBILE_BREAKPOINT;
-  let spreadState = 0; // 0(1쪽), 1(2-3쪽), 2(4-5쪽), 3(6-7쪽), 4(8쪽)
-  let singleIndex = 0; // 0 ~ 7 (1쪽 ~ 8쪽)
+  // Generate soft drifting rose petals in background
+  function spawnAmbientPetals() {
+    const layer = document.getElementById('petal-layer');
+    const count = 11;
+    for (let i = 0; i < count; i++) {
+      const wrap = document.createElement('div');
+      wrap.className = 'floating-petal';
+      wrap.style.left = `${(i * 9.2 + Math.random() * 6) % 98}%`;
+      wrap.style.animationDuration = `${14 + (i % 5) * 3.2}s`;
+      wrap.style.animationDelay = `${-(i * 2.1)}s`;
+      wrap.style.setProperty('--drift-x', `${(i % 2 === 0 ? 1 : -1) * (45 + (i % 4) * 22)}px`);
+      wrap.style.setProperty('--rot-end', `${(i % 2 === 0 ? 1 : -1) * (240 + i * 35)}deg`);
+      const size = 14 + (i % 3) * 4;
+      wrap.innerHTML = `
+        <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2 C18 4, 21 11, 17 17 C13 22, 6 20, 4 14 C2 8, 7 3, 12 2 Z"
+                fill="url(#roseOuterGrad)" opacity="0.72"/>
+        </svg>`;
+      layer.appendChild(wrap);
+    }
+  }
+  spawnAmbientPetals();
+
+  // State
+  const A4_RATIO = 1 / 1.41421356; // Width / Height for A4 Portrait
+  const FLIP_DURATION = 550;       // Synchronized 0.55s page flip duration
+  const TOTAL_PAGES = PAGES.length; // 8 pages
+  const TOTAL_SHEETS = Math.ceil(TOTAL_PAGES / 2); // 4 physical leaves
+
+  let modePreference = 'auto'; // 'auto' | 'spread' | 'single'
+  let isSingleMode = false;
+
+  // Spread mode state: 0 = Front Cover (p.1), 1 = p.2-3, 2 = p.4-5, 3 = p.6-7, 4 = Back Cover (p.8)
+  let spreadState = 0;
+  // Single mode state: 0..7 (corresponds to page 1..8)
+  let singlePage = 0;
 
   let isAnimating = false;
-  let animTimer = null;
+  let activeAnimTimer = null;
 
+  // Zoom & Pan state
   let zoomLevel = 1;
   let panX = 0;
   let panY = 0;
+  const MIN_ZOOM = 1;
+  const MAX_ZOOM = 2.6;
+  const ZOOM_STEP = 0.25;
 
-  const viewport = document.getElementById('viewport');
-  const zoomStage = document.getElementById('zoomStage');
-  const bookPerspective = document.getElementById('bookPerspective');
-  const bookSpread = document.getElementById('bookSpread');
-  const singleBookWrap = document.getElementById('singleBookWrap');
+  // DOM References
+  const stageViewport = document.getElementById('stage-viewport');
+  const zoomPanLayer = document.getElementById('zoom-pan-layer');
+  const bookCarriage = document.getElementById('book-carriage');
+  const singleUnderLayer = document.getElementById('single-under-layer');
+  const singleTopLeaf = document.getElementById('single-top-leaf');
 
-  const prevBtn = document.getElementById('prevBtn');
-  const nextBtn = document.getElementById('nextBtn');
-  const sidePrevBtn = document.getElementById('sidePrevBtn');
-  const sideNextBtn = document.getElementById('sideNextBtn');
-  const pageText = document.getElementById('pageText');
-  const pageSubText = document.getElementById('pageSubText');
-  const pageDots = document.getElementById('pageDots');
-
-  const zoomOutBtn = document.getElementById('zoomOutBtn');
-  const zoomResetBtn = document.getElementById('zoomResetBtn');
-  const zoomInBtn = document.getElementById('zoomInBtn');
-  const helpBtn = document.getElementById('helpBtn');
-  const helpPopover = document.getElementById('helpPopover');
-  const closeHelpBtn = document.getElementById('closeHelpBtn');
+  const sidePrev = document.getElementById('side-prev');
+  const sideNext = document.getElementById('side-next');
+  const btnFirst = document.getElementById('btn-first');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const btnLast = document.getElementById('btn-last');
+  const btnZoomOut = document.getElementById('btn-zoom-out');
+  const btnZoomIn = document.getElementById('btn-zoom-in');
+  const zoomLabel = document.getElementById('zoom-label');
+  const btnMode = document.getElementById('btn-mode');
+  const btnFullscreen = document.getElementById('btn-fullscreen');
+  const pageReadout = document.getElementById('page-readout');
+  const pageDots = document.getElementById('page-dots');
 
   const leafElements = [];
-  const predecodedImages = new Array(TOTAL_PAGES).fill(null);
+  const preloadedImages = [];
 
-  // 2. 이미지 사전 로드 & 사전 디코딩 (지연시간 0ms 보장)
-  function preloadAndDecodeAll() {
-    for (let idx = 0; idx < TOTAL_PAGES; idx++) {
+  // 1. Preload & Pre-decode all 8 images into GPU memory before revealing
+  async function preloadAndDecodeAll() {
+    const promises = PAGES.map((p, idx) => {
       const img = new Image();
       img.decoding = 'sync';
-      img.src = PAGES[idx].src;
+      img.loading = 'eager';
+      img.src = p.src;
+      preloadedImages[idx] = img;
       if (typeof img.decode === 'function') {
-        img.decode().then(() => {
-          predecodedImages[idx] = img;
-        }).catch(() => {
-          predecodedImages[idx] = img;
-        });
-      } else {
-        predecodedImages[idx] = img;
+        return img.decode().catch(() => {});
       }
-    }
-  }
-
-  function ensureAdjacentDecoded(centerPageIdx) {
-    const targets = [
-      centerPageIdx - 2,
-      centerPageIdx - 1,
-      centerPageIdx,
-      centerPageIdx + 1,
-      centerPageIdx + 2,
-      centerPageIdx + 3
-    ].filter((i) => i >= 0 && i < TOTAL_PAGES);
-
-    targets.forEach((idx) => {
-      const img = predecodedImages[idx];
-      if (img && typeof img.decode === 'function') {
-        img.decode().catch(() => {});
-      }
+      return new Promise(res => {
+        if (img.complete) res();
+        else { img.onload = res; img.onerror = res; }
+      });
     });
+    await Promise.all(promises);
   }
 
-  // 3. 장미 꽃잎 파티클 생성
-  function initRosePetals() {
-    const count = 14;
-    for (let i = 0; i < count; i++) {
-      const petal = document.createElement('div');
-      petal.className = 'petal';
-      const left = Math.random() * 100;
-      const delay = Math.random() * 14;
-      const duration = 11 + Math.random() * 8;
-      const drift = (Math.random() - 0.5) * 140;
-      const scale = 0.65 + Math.random() * 0.55;
-      petal.style.left = `${left}%`;
-      petal.style.animationDelay = `-${delay}s`;
-      petal.style.animationDuration = `${duration}s`;
-      petal.style.setProperty('--drift', `${drift}px`);
-      petal.style.transform = `scale(${scale})`;
-      petalsLayer.appendChild(petal);
-    }
-  }
-
-  // 4. 데스크톱 양면 3D Leaf DOM 구축
-  function buildDesktopLeaves() {
-    for (let i = 0; i < TOTAL_LEAVES; i++) {
-      const frontPage = PAGES[i * 2];     // 1, 3, 5, 7쪽
-      const backPage = PAGES[i * 2 + 1];  // 2, 4, 6, 8쪽
+  // 2. Build 4 Physical Leaves (8 Pages) for Spread Book
+  function buildSpreadLeaves() {
+    for (let s = 0; s < TOTAL_SHEETS; s++) {
+      const frontPage = PAGES[s * 2];     // 0, 2, 4, 6 -> Page 1, 3, 5, 7
+      const backPage = PAGES[s * 2 + 1];  // 1, 3, 5, 7 -> Page 2, 4, 6, 8
 
       const leaf = document.createElement('div');
-      leaf.className = 'leaf';
-      leaf.dataset.leaf = String(i);
+      leaf.className = 'leaf-sheet';
+      leaf.dataset.sheet = String(s);
 
-      const front = document.createElement('div');
-      front.className = 'leaf-face leaf-front';
+      // Front face (Right side when unflipped)
+      const frontDiv = document.createElement('div');
+      frontDiv.className = 'leaf-face front' + (frontPage.cover === 'front' ? ' is-front-cover' : '');
       const frontImg = document.createElement('img');
       frontImg.src = frontPage.src;
-      frontImg.alt = frontPage.title;
+      frontImg.alt = `${frontPage.pageNum}쪽 (${frontPage.label})`;
       frontImg.decoding = 'sync';
-      frontImg.loading = 'eager';
-      frontImg.draggable = false;
-      const frontShade = document.createElement('div');
-      frontShade.className = 'leaf-dynamic-shade';
-      front.appendChild(frontImg);
-      front.appendChild(frontShade);
+      frontDiv.appendChild(frontImg);
 
-      const back = document.createElement('div');
-      back.className = 'leaf-face leaf-back';
+      const frontShade = document.createElement('div');
+      frontShade.className = 'leaf-shade';
+      frontDiv.appendChild(frontShade);
+
+      const frontHint = document.createElement('div');
+      frontHint.className = 'corner-hint';
+      frontDiv.appendChild(frontHint);
+
+      // Back face (Left side when flipped)
+      const backDiv = document.createElement('div');
+      backDiv.className = 'leaf-face back' + (backPage.cover === 'back' ? ' is-back-cover' : '');
       const backImg = document.createElement('img');
       backImg.src = backPage.src;
-      backImg.alt = backPage.title;
+      backImg.alt = `${backPage.pageNum}쪽 (${backPage.label})`;
       backImg.decoding = 'sync';
-      backImg.loading = 'eager';
-      backImg.draggable = false;
-      const backShade = document.createElement('div');
-      backShade.className = 'leaf-dynamic-shade';
-      back.appendChild(backImg);
-      back.appendChild(backShade);
+      backDiv.appendChild(backImg);
 
-      leaf.appendChild(front);
-      leaf.appendChild(back);
-      bookSpread.appendChild(leaf);
-      leafElements.push({ leaf, frontShade, backShade });
+      const backShade = document.createElement('div');
+      backShade.className = 'leaf-shade';
+      backDiv.appendChild(backShade);
+
+      const backHint = document.createElement('div');
+      backHint.className = 'corner-hint';
+      backDiv.appendChild(backHint);
+
+      leaf.appendChild(frontDiv);
+      leaf.appendChild(backDiv);
+      bookCarriage.appendChild(leaf);
+      leafElements.push(leaf);
     }
   }
 
-  // 5. 반응형 레이아웃 계산 (A4 세로 비율 엄격 유지)
-  function recalculateLayout() {
-    const prevSingle = isSingleMode;
-    isSingleMode = window.innerWidth < MOBILE_BREAKPOINT;
-
-    if (prevSingle !== isSingleMode) {
-      if (isSingleMode) {
-        singleIndex = spreadState === 0 ? 0 : (spreadState === 4 ? 7 : spreadState * 2 - 1);
-      } else {
-        if (singleIndex === 0) spreadState = 0;
-        else if (singleIndex === 7) spreadState = 4;
-        else spreadState = Math.floor((singleIndex + 1) / 2);
-      }
-    }
-
+  // 3. Responsive Sizing (Maintains Exact A4 Portrait Ratio)
+  function computeResponsiveLayout() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const topMargin = 48;
-    const bottomMargin = 82;
-    const availH = Math.max(240, vh - topMargin - bottomMargin);
+    const headerH = document.querySelector('.top-header').offsetHeight || 40;
+    const dockH = document.querySelector('.bottom-dock').offsetHeight || 56;
 
-    if (isSingleMode) {
-      bookPerspective.classList.add('hidden');
-      singleBookWrap.classList.add('active');
-
-      const sideMargin = vw < 500 ? 24 : 56;
-      const availW = Math.max(180, vw - sideMargin * 2);
-
-      let pageH = availH;
-      let pageW = pageH * A4_RATIO;
-      if (pageW > availW) {
-        pageW = availW;
-        pageH = pageW / A4_RATIO;
-      }
-
-      singleBookWrap.style.width = `${Math.round(pageW)}px`;
-      singleBookWrap.style.height = `${Math.round(pageH)}px`;
-      renderSingleStatic(singleIndex);
+    // Auto-switch between spread and single-page mode on narrow/portrait screens
+    if (modePreference === 'auto') {
+      isSingleMode = vw <= 820 || (vw < vh * 0.92 && vw < 1024);
     } else {
-      singleBookWrap.classList.remove('active');
-      bookPerspective.classList.remove('hidden');
-
-      const sideMargin = 72;
-      const availW = Math.max(400, vw - sideMargin * 2);
-      const maxSinglePageW = availW / 2;
-
-      let pageH = availH;
-      let pageW = pageH * A4_RATIO;
-      if (pageW > maxSinglePageW) {
-        pageW = maxSinglePageW;
-        pageH = pageW / A4_RATIO;
-      }
-
-      const spreadW = Math.round(pageW * 2);
-      const spreadH = Math.round(pageH);
-      bookSpread.style.width = `${spreadW}px`;
-      bookSpread.style.height = `${spreadH}px`;
-
-      applyDesktopState(spreadState, false);
+      isSingleMode = modePreference === 'single';
     }
 
-    updateUI();
+    document.body.classList.toggle('mode-single', isSingleMode);
+    btnMode.textContent = modePreference === 'auto'
+      ? (isSingleMode ? '단면(자동)' : '양면(자동)')
+      : (isSingleMode ? '단면' : '양면');
+
+    const availH = Math.max(240, vh - headerH - dockH - 22);
+    const sideMargin = vw <= 820 ? 36 : 124;
+    const availW = Math.max(200, vw - sideMargin);
+
+    let pageH = availH;
+    let pageW = pageH * A4_RATIO;
+
+    const maxBookW = isSingleMode ? pageW : pageW * 2;
+    if (maxBookW > availW) {
+      pageW = isSingleMode ? availW : availW / 2;
+      pageH = pageW / A4_RATIO;
+    }
+
+    document.documentElement.style.setProperty('--page-w', `${Math.floor(pageW)}px`);
+    document.documentElement.style.setProperty('--page-h', `${Math.floor(pageH)}px`);
+
+    applyZoomTransform(true);
+    syncBookVisuals(true);
   }
 
-  // 6. 양면 모드 상태 적용 (타이밍·레이어·중앙정렬 완벽 동기화)
-  function getSpreadTranslateX(state) {
-    if (state === 0) return '-25%'; // 1쪽 앞표지 단독 중앙 배치
-    if (state === 4) return '25%';  // 8쪽 뒷표지 단독 중앙 배치
-    return '0%';                    // 2~7쪽 양면 펼침 중앙 배치
-  }
-
-  function applyDesktopState(targetState, animate = true, movingLeafIdx = -1) {
-    if (animTimer) {
-      clearTimeout(animTimer);
-      animTimer = null;
-    }
-
-    bookSpread.dataset.state = String(targetState);
-    if (!animate) {
-      bookSpread.classList.add('no-transition');
-    } else {
-      bookSpread.classList.remove('no-transition');
-    }
-    bookSpread.style.transform = `translateX(${getSpreadTranslateX(targetState)})`;
-
-    leafElements.forEach(({ leaf, frontShade, backShade }, i) => {
-      if (!animate) {
-        leaf.classList.add('no-transition');
+  // 4. Synchronize Z-Index, Carriage Position, Single View, Readout & Dots
+  function updateStackZIndices(activeSheetIdx = -1) {
+    leafElements.forEach((leaf, idx) => {
+      if (idx === activeSheetIdx) {
+        leaf.style.zIndex = '50';
+      } else if (idx < spreadState) {
+        // Flipped stack on left: higher index sits on top
+        leaf.style.zIndex = String(10 + idx);
       } else {
-        leaf.classList.remove('no-transition');
-      }
-
-      frontShade.style.backgroundColor = 'rgba(42, 22, 26, 0)';
-      backShade.style.backgroundColor = 'rgba(42, 22, 26, 0)';
-
-      const isFlipped = i < targetState;
-      leaf.style.transform = isFlipped ? 'rotateY(-180deg)' : 'rotateY(0deg)';
-
-      if (animate && i === movingLeafIdx) {
-        leaf.style.zIndex = String(TOTAL_LEAVES + 10);
-      } else if (isFlipped) {
-        leaf.style.zIndex = String(i + 1);
-      } else {
-        leaf.style.zIndex = String(TOTAL_LEAVES - i);
+        // Unflipped stack on right: lower index sits on top
+        leaf.style.zIndex = String(10 + (TOTAL_SHEETS - idx));
       }
     });
-
-    if (!animate) {
-      void bookSpread.offsetWidth;
-      bookSpread.classList.remove('no-transition');
-      leafElements.forEach(({ leaf }) => leaf.classList.remove('no-transition'));
-      isAnimating = false;
-    } else {
-      isAnimating = true;
-      animTimer = setTimeout(() => {
-        leafElements.forEach(({ leaf }, i) => {
-          const isFlipped = i < targetState;
-          leaf.style.zIndex = isFlipped ? String(i + 1) : String(TOTAL_LEAVES - i);
-        });
-        isAnimating = false;
-        animTimer = null;
-      }, FLIP_DURATION + 20);
-    }
   }
 
-  // 7. 단면 모드 렌더링 및 3D 플립 전환
-  function renderSingleStatic(idx) {
-    singleBookWrap.innerHTML = '';
-    const card = document.createElement('div');
-    card.className = 'single-card';
-    const img = document.createElement('img');
-    img.src = PAGES[idx].src;
-    img.alt = PAGES[idx].title;
-    img.decoding = 'sync';
-    img.draggable = false;
-    card.appendChild(img);
-    singleBookWrap.appendChild(card);
-  }
-
-  function transitionSingleTo(targetIdx) {
-    if (targetIdx === singleIndex || targetIdx < 0 || targetIdx >= TOTAL_PAGES) return;
-    if (animTimer) {
-      clearTimeout(animTimer);
-      animTimer = null;
-    }
-
-    const direction = targetIdx > singleIndex ? 1 : -1;
-    const prevIdx = singleIndex;
-    singleIndex = targetIdx;
-    ensureAdjacentDecoded(singleIndex);
-    updateUI();
-
-    singleBookWrap.innerHTML = '';
-
-    const underCard = document.createElement('div');
-    underCard.className = 'single-card';
-    underCard.style.zIndex = '1';
-    const underImg = document.createElement('img');
-    underImg.src = PAGES[targetIdx].src;
-    underImg.alt = PAGES[targetIdx].title;
-    underImg.decoding = 'sync';
-    underImg.draggable = false;
-    underCard.appendChild(underImg);
-
-    const overCard = document.createElement('div');
-    overCard.className = 'single-card';
-    overCard.style.zIndex = '2';
-    overCard.style.transition = `transform ${FLIP_DURATION}ms ${getComputedStyle(document.documentElement).getPropertyValue('--flip-easing')}, opacity ${FLIP_DURATION}ms ease`;
-
-    const overImg = document.createElement('img');
-    overImg.src = PAGES[direction > 0 ? prevIdx : targetIdx].src;
-    overImg.alt = PAGES[direction > 0 ? prevIdx : targetIdx].title;
-    overImg.decoding = 'sync';
-    overImg.draggable = false;
-    overCard.appendChild(overImg);
-
-    if (direction > 0) {
-      singleBookWrap.appendChild(underCard);
-      singleBookWrap.appendChild(overCard);
-      overCard.style.transform = 'rotateY(0deg)';
-      overCard.style.opacity = '1';
-      void overCard.offsetWidth;
-      requestAnimationFrame(() => {
-        overCard.style.transform = 'rotateY(-115deg)';
-        overCard.style.opacity = '0.15';
-      });
-    } else {
-      underCard.firstChild.src = PAGES[prevIdx].src;
-      singleBookWrap.appendChild(underCard);
-      singleBookWrap.appendChild(overCard);
-      overCard.style.transform = 'rotateY(-115deg)';
-      overCard.style.opacity = '0.25';
-      void overCard.offsetWidth;
-      requestAnimationFrame(() => {
-        overCard.style.transform = 'rotateY(0deg)';
-        overCard.style.opacity = '1';
-      });
-    }
-
-    isAnimating = true;
-    animTimer = setTimeout(() => {
-      renderSingleStatic(singleIndex);
-      isAnimating = false;
-      animTimer = null;
-    }, FLIP_DURATION + 20);
-  }
-
-  // 8. 통합 내비게이션 API
-  function goNext() {
-    resetPanOnPageTurn();
-    if (isSingleMode) {
-      if (singleIndex < TOTAL_PAGES - 1) {
-        transitionSingleTo(singleIndex + 1);
-      }
-    } else {
-      if (spreadState < 4) {
-        const movingLeaf = spreadState;
-        spreadState += 1;
-        ensureAdjacentDecoded(spreadState * 2);
-        applyDesktopState(spreadState, true, movingLeaf);
-        updateUI();
-      }
-    }
-  }
-
-  function goPrev() {
-    resetPanOnPageTurn();
-    if (isSingleMode) {
-      if (singleIndex > 0) {
-        transitionSingleTo(singleIndex - 1);
-      }
-    } else {
-      if (spreadState > 0) {
-        const movingLeaf = spreadState - 1;
-        spreadState -= 1;
-        ensureAdjacentDecoded(spreadState * 2);
-        applyDesktopState(spreadState, true, movingLeaf);
-        updateUI();
-      }
-    }
-  }
-
-  function jumpToStep(stepIdx) {
-    resetPanOnPageTurn();
-    if (isSingleMode) {
-      transitionSingleTo(stepIdx);
-    } else {
-      if (stepIdx === spreadState) return;
-      if (Math.abs(stepIdx - spreadState) === 1) {
-        const movingLeaf = stepIdx > spreadState ? spreadState : stepIdx;
-        spreadState = stepIdx;
-        ensureAdjacentDecoded(spreadState * 2);
-        applyDesktopState(spreadState, true, movingLeaf);
+  function syncBookVisuals(instant = false) {
+    if (!isSingleMode) {
+      bookCarriage.classList.toggle('instant', instant);
+      bookCarriage.classList.remove('cover-front', 'cover-back', 'open-spread');
+      if (spreadState === 0) {
+        bookCarriage.classList.add('cover-front');
+      } else if (spreadState === TOTAL_SHEETS) {
+        bookCarriage.classList.add('cover-back');
       } else {
-        const preState = stepIdx > spreadState ? stepIdx - 1 : stepIdx + 1;
-        applyDesktopState(preState, false);
-        const movingLeaf = stepIdx > preState ? preState : stepIdx;
-        spreadState = stepIdx;
-        ensureAdjacentDecoded(spreadState * 2);
-        requestAnimationFrame(() => {
-          applyDesktopState(spreadState, true, movingLeaf);
-        });
+        bookCarriage.classList.add('open-spread');
       }
-      updateUI();
+
+      leafElements.forEach((leaf, idx) => {
+        if (instant) leaf.classList.add('no-anim');
+        leaf.classList.toggle('flipped', idx < spreadState);
+        leaf.style.transform = '';
+        leaf.classList.remove('turning');
+        if (instant) {
+          // Force reflow before removing no-anim
+          void leaf.offsetWidth;
+          leaf.classList.remove('no-anim');
+        }
+      });
+
+      updateStackZIndices(-1);
+    } else {
+      // Single-page mode: render current page cleanly on both layers so next turn is instant
+      const cur = PAGES[singlePage];
+      singleTopLeaf.classList.remove('animating', 'origin-right');
+      singleTopLeaf.style.transform = 'rotateY(0deg)';
+      singleTopLeaf.innerHTML = `<img src="${cur.src}" alt="${cur.pageNum}쪽" decoding="sync" />`;
+      singleUnderLayer.innerHTML = `<img src="${cur.src}" alt="${cur.pageNum}쪽" decoding="sync" />`;
     }
+
+    updateUIControls();
   }
 
-  // 9. UI 및 페이지 번호·도트 업데이트
-  function updateUI() {
-    const maxStep = isSingleMode ? TOTAL_PAGES - 1 : 4;
-    const curStep = isSingleMode ? singleIndex : spreadState;
+  function updateUIControls() {
+    const atStart = isSingleMode ? singlePage === 0 : spreadState === 0;
+    const atEnd = isSingleMode ? singlePage === TOTAL_PAGES - 1 : spreadState === TOTAL_SHEETS;
 
-    prevBtn.disabled = curStep <= 0;
-    sidePrevBtn.disabled = curStep <= 0;
-    nextBtn.disabled = curStep >= maxStep;
-    sideNextBtn.disabled = curStep >= maxStep;
+    sidePrev.disabled = atStart;
+    btnPrev.disabled = atStart;
+    btnFirst.disabled = atStart;
 
+    sideNext.disabled = atEnd;
+    btnNext.disabled = atEnd;
+    btnLast.disabled = atEnd;
+
+    // Readout label
     if (isSingleMode) {
-      pageText.textContent = `${singleIndex + 1} / ${TOTAL_PAGES} 쪽`;
-      if (singleIndex === 0) pageSubText.textContent = '앞표지';
-      else if (singleIndex === TOTAL_PAGES - 1) pageSubText.textContent = '뒷표지';
-      else pageSubText.textContent = '단면 보기';
+      const p = PAGES[singlePage];
+      const tag = p.cover === 'front' ? ' (앞표지)' : p.cover === 'back' ? ' (뒷표지)' : '';
+      pageReadout.innerHTML = `${p.pageNum} / ${TOTAL_PAGES} 쪽<span>${tag}</span>`;
     } else {
       if (spreadState === 0) {
-        pageText.textContent = `1 / ${TOTAL_PAGES} 쪽`;
-        pageSubText.textContent = '앞표지';
-      } else if (spreadState === 4) {
-        pageText.textContent = `8 / ${TOTAL_PAGES} 쪽`;
-        pageSubText.textContent = '뒷표지';
+        pageReadout.innerHTML = `1 / ${TOTAL_PAGES} 쪽 <span>(앞표지)</span>`;
+      } else if (spreadState === TOTAL_SHEETS) {
+        pageReadout.innerHTML = `${TOTAL_PAGES} / ${TOTAL_PAGES} 쪽 <span>(뒷표지)</span>`;
       } else {
-        const leftP = spreadState * 2;
-        const rightP = spreadState * 2 + 1;
-        pageText.textContent = `${leftP}–${rightP} / ${TOTAL_PAGES} 쪽`;
-        pageSubText.textContent = '양면 펼침';
+        const leftNum = spreadState * 2;
+        const rightNum = spreadState * 2 + 1;
+        pageReadout.innerHTML = `${leftNum}–${rightNum} / ${TOTAL_PAGES} 쪽 <span>(양면)</span>`;
       }
     }
 
-    pageDots.innerHTML = '';
-    const dotCount = isSingleMode ? TOTAL_PAGES : 5;
-    const dotLabels = isSingleMode
-      ? PAGES.map((p) => p.title)
-      : ['1쪽 (앞표지)', '2–3쪽', '4–5쪽', '6–7쪽', '8쪽 (뒷표지)'];
+    // Rebuild / update pagination dots
+    const dotCount = isSingleMode ? TOTAL_PAGES : (TOTAL_SHEETS + 1);
+    const activeDot = isSingleMode ? singlePage : spreadState;
 
-    for (let i = 0; i < dotCount; i++) {
-      const dot = document.createElement('button');
-      dot.className = 'page-dot' + (i === curStep ? ' active' : '');
-      dot.title = dotLabels[i];
-      dot.setAttribute('aria-label', dotLabels[i]);
-      dot.addEventListener('click', (e) => {
-        e.stopPropagation();
-        jumpToStep(i);
-      });
-      pageDots.appendChild(dot);
+    if (pageDots.children.length !== dotCount) {
+      pageDots.innerHTML = '';
+      for (let i = 0; i < dotCount; i++) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'page-dot';
+        dot.ariaLabel = isSingleMode ? `${i + 1}쪽으로 이동` : (i === 0 ? '앞표지' : i === TOTAL_SHEETS ? '뒷표지' : `${i * 2}-${i * 2 + 1}쪽`);
+        dot.addEventListener('click', () => goToStep(i));
+        pageDots.appendChild(dot);
+      }
+    }
+    Array.from(pageDots.children).forEach((dot, idx) => {
+      dot.classList.toggle('active', idx === activeDot);
+    });
+  }
+
+  // 5. Synchronized Turn Execution (Zero-Flicker & Exact Timing Lock)
+  function finishAnimationCommit(callback) {
+    if (activeAnimTimer) {
+      clearTimeout(activeAnimTimer);
+      activeAnimTimer = null;
+    }
+    isAnimating = false;
+    if (callback) callback();
+  }
+
+  function turnForward() {
+    if (isAnimating) return;
+
+    if (isSingleMode) {
+      if (singlePage >= TOTAL_PAGES - 1) return;
+      isAnimating = true;
+      const nextIdx = singlePage + 1;
+      const nextP = PAGES[nextIdx];
+
+      // Pre-place destination page underneath BEFORE animation starts
+      singleUnderLayer.innerHTML = `<img src="${nextP.src}" alt="${nextP.pageNum}쪽" decoding="sync" />`;
+      singleTopLeaf.classList.remove('origin-right');
+      singleTopLeaf.style.transform = 'rotateY(0deg)';
+      void singleTopLeaf.offsetWidth;
+
+      singleTopLeaf.classList.add('animating');
+      singleTopLeaf.style.transform = 'rotateY(-180deg)';
+
+      const commit = () => {
+        singlePage = nextIdx;
+        syncBookVisuals(true);
+      };
+      activeAnimTimer = setTimeout(() => finishAnimationCommit(commit), FLIP_DURATION + 15);
+      return;
+    }
+
+    // Spread Mode forward turn
+    if (spreadState >= TOTAL_SHEETS) return;
+    isAnimating = true;
+
+    const turningSheetIdx = spreadState;
+    const leaf = leafElements[turningSheetIdx];
+    spreadState += 1;
+
+    updateStackZIndices(turningSheetIdx);
+
+    // Smoothly glide carriage center if transitioning out of Front Cover or into Back Cover
+    bookCarriage.classList.remove('instant', 'cover-front', 'cover-back', 'open-spread');
+    if (spreadState === TOTAL_SHEETS) {
+      bookCarriage.classList.add('cover-back');
+    } else {
+      bookCarriage.classList.add('open-spread');
+    }
+
+    leaf.classList.remove('no-anim');
+    leaf.classList.add('turning', 'flipped');
+    leaf.style.transform = '';
+
+    const commit = () => {
+      leaf.classList.remove('turning');
+      updateStackZIndices(-1);
+      updateUIControls();
+    };
+    activeAnimTimer = setTimeout(() => finishAnimationCommit(commit), FLIP_DURATION + 15);
+  }
+
+  function turnBackward() {
+    if (isAnimating) return;
+
+    if (isSingleMode) {
+      if (singlePage <= 0) return;
+      isAnimating = true;
+      const prevIdx = singlePage - 1;
+      const prevP = PAGES[prevIdx];
+      const curP = PAGES[singlePage];
+
+      // Destination page is already placed underneath; top leaf peels from left
+      singleUnderLayer.innerHTML = `<img src="${prevP.src}" alt="${prevP.pageNum}쪽" decoding="sync" />`;
+      singleTopLeaf.innerHTML = `<img src="${curP.src}" alt="${curP.pageNum}쪽" decoding="sync" />`;
+      singleTopLeaf.classList.add('origin-right');
+      singleTopLeaf.style.transform = 'rotateY(0deg)';
+      void singleTopLeaf.offsetWidth;
+
+      singleTopLeaf.classList.add('animating');
+      singleTopLeaf.style.transform = 'rotateY(180deg)';
+
+      const commit = () => {
+        singlePage = prevIdx;
+        syncBookVisuals(true);
+      };
+      activeAnimTimer = setTimeout(() => finishAnimationCommit(commit), FLIP_DURATION + 15);
+      return;
+    }
+
+    // Spread Mode backward turn
+    if (spreadState <= 0) return;
+    isAnimating = true;
+
+    const turningSheetIdx = spreadState - 1;
+    const leaf = leafElements[turningSheetIdx];
+    spreadState -= 1;
+
+    updateStackZIndices(turningSheetIdx);
+
+    bookCarriage.classList.remove('instant', 'cover-front', 'cover-back', 'open-spread');
+    if (spreadState === 0) {
+      bookCarriage.classList.add('cover-front');
+    } else {
+      bookCarriage.classList.add('open-spread');
+    }
+
+    leaf.classList.remove('no-anim', 'flipped');
+    leaf.classList.add('turning');
+    leaf.style.transform = '';
+
+    const commit = () => {
+      leaf.classList.remove('turning');
+      updateStackZIndices(-1);
+      updateUIControls();
+    };
+    activeAnimTimer = setTimeout(() => finishAnimationCommit(commit), FLIP_DURATION + 15);
+  }
+
+  function goToStep(targetStep) {
+    if (isAnimating) return;
+    if (isSingleMode) {
+      if (targetStep === singlePage) return;
+      if (targetStep === singlePage + 1) return turnForward();
+      if (targetStep === singlePage - 1) return turnBackward();
+      singlePage = Math.max(0, Math.min(TOTAL_PAGES - 1, targetStep));
+      syncBookVisuals(true);
+    } else {
+      if (targetStep === spreadState) return;
+      if (targetStep === spreadState + 1) return turnForward();
+      if (targetStep === spreadState - 1) return turnBackward();
+      spreadState = Math.max(0, Math.min(TOTAL_SHEETS, targetStep));
+      syncBookVisuals(true);
     }
   }
 
-  // 10. 확대 / 축소 & 패닝 컨트롤
-  function updateZoomTransform(animate = true) {
-    if (!animate) zoomStage.classList.add('no-transition');
-    else zoomStage.classList.remove('no-transition');
-
+  // 6. Zoom & Pan Controls
+  function applyZoomTransform(instant = false) {
+    zoomPanLayer.classList.toggle('no-transition', instant);
     if (zoomLevel <= 1) {
       zoomLevel = 1;
       panX = 0;
       panY = 0;
-      viewport.classList.remove('is-zoomed');
     } else {
-      viewport.classList.add('is-zoomed');
       const maxPanX = (window.innerWidth * (zoomLevel - 1)) * 0.55;
       const maxPanY = (window.innerHeight * (zoomLevel - 1)) * 0.55;
       panX = Math.max(-maxPanX, Math.min(maxPanX, panX));
       panY = Math.max(-maxPanY, Math.min(maxPanY, panY));
     }
-
-    zoomStage.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoomLevel})`;
-    zoomResetBtn.textContent = `${Math.round(zoomLevel * 100)}%`;
-    zoomOutBtn.disabled = zoomLevel <= 1;
-    zoomInBtn.disabled = zoomLevel >= 2.5;
-  }
-
-  function resetPanOnPageTurn() {
-    if (zoomLevel > 1) {
-      panX = 0;
-      panY = 0;
-      updateZoomTransform(true);
-    }
+    zoomPanLayer.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoomLevel})`;
+    zoomLabel.textContent = `${Math.round(zoomLevel * 100)}%`;
+    btnZoomOut.disabled = zoomLevel <= MIN_ZOOM;
+    btnZoomIn.disabled = zoomLevel >= MAX_ZOOM;
   }
 
   function setZoom(newZoom) {
-    zoomLevel = Math.max(1, Math.min(2.5, Math.round(newZoom * 100) / 100));
-    updateZoomTransform(true);
+    zoomLevel = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Number(newZoom.toFixed(2))));
+    applyZoomTransform(false);
   }
 
-  zoomInBtn.addEventListener('click', () => setZoom(zoomLevel + 0.25));
-  zoomOutBtn.addEventListener('click', () => setZoom(zoomLevel - 0.25));
-  zoomResetBtn.addEventListener('click', () => setZoom(1));
+  btnZoomIn.addEventListener('click', () => setZoom(zoomLevel + ZOOM_STEP));
+  btnZoomOut.addEventListener('click', () => setZoom(zoomLevel - ZOOM_STEP));
+  zoomLabel.addEventListener('click', () => setZoom(1));
 
-  viewport.addEventListener('wheel', (e) => {
+  // Mouse wheel zoom (with Ctrl or standard wheel when hovering stage)
+  stageViewport.addEventListener('wheel', (e) => {
     e.preventDefault();
     const delta = e.deltaY < 0 ? 0.15 : -0.15;
     setZoom(zoomLevel + delta);
   }, { passive: false });
 
-  viewport.addEventListener('dblclick', (e) => {
-    e.preventDefault();
-    if (zoomLevel > 1) setZoom(1);
-    else setZoom(1.85);
+  // Double-click to quick-zoom 165% <-> 100%
+  stageViewport.addEventListener('dblclick', (e) => {
+    if (e.target.closest('button')) return;
+    if (zoomLevel > 1.05) {
+      setZoom(1);
+    } else {
+      const rect = stageViewport.getBoundingClientRect();
+      const offsetX = (rect.left + rect.width / 2 - e.clientX) * 0.55;
+      const offsetY = (rect.top + rect.height / 2 - e.clientY) * 0.55;
+      zoomLevel = 1.65;
+      panX = offsetX;
+      panY = offsetY;
+      applyZoomTransform(false);
+    }
   });
 
-  // 11. 마우스 클릭 / 실시간 물리 드래그 플립 / 터치 스와이프 & 패닝 통합 처리
+  // 7. Interactive Pointer Drag (Live 3D Page Curl at 100% Zoom, Panning when Zoomed In)
   let pointerActive = false;
-  let startX = 0;
-  let startY = 0;
-  let startPanX = 0;
-  let startPanY = 0;
-  let dragMode = null;
-  let activeDragLeafIdx = -1;
-  let lastProgress = 0;
+  let pointerStartX = 0;
+  let pointerStartY = 0;
+  let pointerStartTime = 0;
+  let dragMode = null; // 'flip-next' | 'flip-prev' | 'pan'
+  let dragSheetIdx = -1;
+  let initialPanX = 0;
+  let initialPanY = 0;
 
-  viewport.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
+  function getClientXY(e) {
+    if (e.touches && e.touches.length > 0) {
+      return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }
+    if (e.changedTouches && e.changedTouches.length > 0) {
+      return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+    }
+    return { x: e.clientX, y: e.clientY };
+  }
+
+  function onPointerDown(e) {
+    if (e.target.closest('button') || e.target.closest('.dock-bar')) return;
+    if (e.button !== undefined && e.button !== 0) return;
+
+    const { x, y } = getClientXY(e);
     pointerActive = true;
-    startX = e.clientX;
-    startY = e.clientY;
-    startPanX = panX;
-    startPanY = panY;
+    pointerStartX = x;
+    pointerStartY = y;
+    pointerStartTime = performance.now();
     dragMode = null;
-    activeDragLeafIdx = -1;
-    lastProgress = 0;
+    dragSheetIdx = -1;
 
-    if (zoomLevel > 1) {
+    if (zoomLevel > 1.01) {
       dragMode = 'pan';
-      viewport.classList.add('is-panning');
+      initialPanX = panX;
+      initialPanY = panY;
+      stageViewport.classList.add('is-panning');
+      zoomPanLayer.classList.add('no-transition');
     }
-    viewport.setPointerCapture(e.pointerId);
-  });
+  }
 
-  viewport.addEventListener('pointermove', (e) => {
+  function onPointerMove(e) {
     if (!pointerActive) return;
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
+    const { x, y } = getClientXY(e);
+    const dx = x - pointerStartX;
+    const dy = y - pointerStartY;
 
     if (dragMode === 'pan') {
-      panX = startPanX + dx;
-      panY = startPanY + dy;
-      updateZoomTransform(false);
+      panX = initialPanX + dx;
+      panY = initialPanY + dy;
+      applyZoomTransform(true);
       return;
     }
 
-    if (!isSingleMode && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 0.8) {
-      if (!dragMode) {
-        if (dx < 0 && spreadState < 4) {
+    if (isAnimating) return;
+
+    // Determine flip direction once horizontal threshold (8px) is crossed
+    if (!dragMode && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 0.8) {
+      if (dx < 0) {
+        // Dragging left -> Flip forward
+        if (isSingleMode && singlePage < TOTAL_PAGES - 1) {
           dragMode = 'flip-next';
-          activeDragLeafIdx = spreadState;
-        } else if (dx > 0 && spreadState > 0) {
-          dragMode = 'flip-prev';
-          activeDragLeafIdx = spreadState - 1;
+          const nextP = PAGES[singlePage + 1];
+          singleUnderLayer.innerHTML = `<img src="${nextP.src}" alt="${nextP.pageNum}쪽" decoding="sync" />`;
+          singleTopLeaf.classList.remove('animating', 'origin-right');
+        } else if (!isSingleMode && spreadState < TOTAL_SHEETS) {
+          dragMode = 'flip-next';
+          dragSheetIdx = spreadState;
+          updateStackZIndices(dragSheetIdx);
+          const leaf = leafElements[dragSheetIdx];
+          leaf.classList.add('no-anim', 'turning');
         }
-        if (activeDragLeafIdx >= 0) {
-          const { leaf } = leafElements[activeDragLeafIdx];
-          leaf.classList.add('no-transition');
-          leaf.style.zIndex = String(TOTAL_LEAVES + 10);
-          bookSpread.classList.add('no-transition');
-        }
-      }
-
-      if (dragMode === 'flip-next' && activeDragLeafIdx >= 0) {
-        const bookHalfW = bookSpread.offsetWidth / 2 || 320;
-        const progress = Math.max(0, Math.min(1, -dx / bookHalfW));
-        lastProgress = progress;
-        const angle = -180 * progress;
-        const { leaf, frontShade, backShade } = leafElements[activeDragLeafIdx];
-        leaf.style.transform = `rotateY(${angle}deg)`;
-        const shadeAlpha = Math.sin(progress * Math.PI) * 0.22;
-        frontShade.style.backgroundColor = `rgba(42, 22, 26, ${shadeAlpha})`;
-        backShade.style.backgroundColor = `rgba(42, 22, 26, ${shadeAlpha * 0.8})`;
-      } else if (dragMode === 'flip-prev' && activeDragLeafIdx >= 0) {
-        const bookHalfW = bookSpread.offsetWidth / 2 || 320;
-        const progress = Math.max(0, Math.min(1, dx / bookHalfW));
-        lastProgress = progress;
-        const angle = -180 + 180 * progress;
-        const { leaf, frontShade, backShade } = leafElements[activeDragLeafIdx];
-        leaf.style.transform = `rotateY(${angle}deg)`;
-        const shadeAlpha = Math.sin(progress * Math.PI) * 0.22;
-        frontShade.style.backgroundColor = `rgba(42, 22, 26, ${shadeAlpha * 0.8})`;
-        backShade.style.backgroundColor = `rgba(42, 22, 26, ${shadeAlpha})`;
-      }
-    }
-  });
-
-  function finishPointer(e) {
-    if (!pointerActive) return;
-    pointerActive = false;
-    viewport.classList.remove('is-panning');
-    if (viewport.hasPointerCapture(e.pointerId)) {
-      viewport.releasePointerCapture(e.pointerId);
-    }
-
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
-    const dist = Math.hypot(dx, dy);
-
-    if (dragMode === 'pan') {
-      updateZoomTransform(true);
-      return;
-    }
-
-    if (!isSingleMode && activeDragLeafIdx >= 0) {
-      const { leaf } = leafElements[activeDragLeafIdx];
-      leaf.classList.remove('no-transition');
-      bookSpread.classList.remove('no-transition');
-
-      if (dragMode === 'flip-next') {
-        if (lastProgress >= 0.18) {
-          spreadState += 1;
-          ensureAdjacentDecoded(spreadState * 2);
-          applyDesktopState(spreadState, true, activeDragLeafIdx);
-          updateUI();
-        } else {
-          applyDesktopState(spreadState, true, activeDragLeafIdx);
-        }
-      } else if (dragMode === 'flip-prev') {
-        if (lastProgress >= 0.18) {
-          spreadState -= 1;
-          ensureAdjacentDecoded(spreadState * 2);
-          applyDesktopState(spreadState, true, activeDragLeafIdx);
-          updateUI();
-        } else {
-          applyDesktopState(spreadState, true, activeDragLeafIdx);
-        }
-      }
-      return;
-    }
-
-    if (isSingleMode && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
-      if (dx < 0) goNext();
-      else goPrev();
-      return;
-    }
-
-    if (dist < 10 && zoomLevel === 1) {
-      const rect = viewport.getBoundingClientRect();
-      const relX = (e.clientX - rect.left) / rect.width;
-      if (relX >= 0.5) {
-        goNext();
       } else {
-        goPrev();
+        // Dragging right -> Flip backward
+        if (isSingleMode && singlePage > 0) {
+          dragMode = 'flip-prev';
+          const prevP = PAGES[singlePage - 1];
+          singleUnderLayer.innerHTML = `<img src="${prevP.src}" alt="${prevP.pageNum}쪽" decoding="sync" />`;
+          singleTopLeaf.classList.remove('animating');
+          singleTopLeaf.classList.add('origin-right');
+        } else if (!isSingleMode && spreadState > 0) {
+          dragMode = 'flip-prev';
+          dragSheetIdx = spreadState - 1;
+          updateStackZIndices(dragSheetIdx);
+          const leaf = leafElements[dragSheetIdx];
+          leaf.classList.add('no-anim', 'turning');
+        }
+      }
+    }
+
+    const pageW = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--page-w')) || 360;
+
+    if (dragMode === 'flip-next') {
+      const progress = Math.max(0, Math.min(1, -dx / pageW));
+      const angle = -progress * 180;
+      if (isSingleMode) {
+        singleTopLeaf.style.transform = `rotateY(${angle}deg)`;
+      } else if (dragSheetIdx >= 0) {
+        leafElements[dragSheetIdx].style.transform = `rotateY(${angle}deg)`;
+      }
+    } else if (dragMode === 'flip-prev') {
+      const progress = Math.max(0, Math.min(1, dx / pageW));
+      if (isSingleMode) {
+        singleTopLeaf.style.transform = `rotateY(${progress * 180}deg)`;
+      } else if (dragSheetIdx >= 0) {
+        const angle = -180 + progress * 180;
+        leafElements[dragSheetIdx].style.transform = `rotateY(${angle}deg)`;
       }
     }
   }
 
-  viewport.addEventListener('pointerup', finishPointer);
-  viewport.addEventListener('pointercancel', finishPointer);
+  function onPointerUp(e) {
+    if (!pointerActive) return;
+    pointerActive = false;
+    stageViewport.classList.remove('is-panning');
+    zoomPanLayer.classList.remove('no-transition');
 
-  // 12. 버튼 & 키보드 & 툴바 이벤트
-  prevBtn.addEventListener('click', goPrev);
-  nextBtn.addEventListener('click', goNext);
-  sidePrevBtn.addEventListener('click', goPrev);
-  sideNextBtn.addEventListener('click', goNext);
+    const { x, y } = getClientXY(e);
+    const dx = x - pointerStartX;
+    const dy = y - pointerStartY;
+    const elapsed = Math.max(1, performance.now() - pointerStartTime);
+    const pageW = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--page-w')) || 360;
 
+    if (dragMode === 'pan') {
+      dragMode = null;
+      return;
+    }
 
-  helpBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    helpPopover.classList.toggle('open');
+    // Simple click / tap (minimal movement)
+    if (!dragMode && Math.hypot(dx, dy) < 10) {
+      const rect = zoomPanLayer.getBoundingClientRect();
+      // Only trigger if click landed inside the book area
+      if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+        if (isSingleMode) {
+          // Tap left 32% -> prev, right 68% -> next
+          if (x < rect.left + rect.width * 0.32) turnBackward();
+          else turnForward();
+        } else {
+          // Click on left half -> prev, right half -> next
+          const midX = rect.left + rect.width / 2;
+          if (x < midX) turnBackward();
+          else turnForward();
+        }
+      }
+      return;
+    }
+
+    // Release after interactive 3D drag
+    const velocity = Math.abs(dx) / elapsed;
+    const passedThreshold = Math.abs(dx) > pageW * 0.22 || velocity > 0.45;
+
+    if (dragMode === 'flip-next') {
+      if (isSingleMode) {
+        isAnimating = true;
+        singleTopLeaf.classList.add('animating');
+        if (passedThreshold) {
+          singleTopLeaf.style.transform = 'rotateY(-180deg)';
+          const nextIdx = singlePage + 1;
+          activeAnimTimer = setTimeout(() => finishAnimationCommit(() => {
+            singlePage = nextIdx;
+            syncBookVisuals(true);
+          }), FLIP_DURATION * 0.72);
+        } else {
+          singleTopLeaf.style.transform = 'rotateY(0deg)';
+          activeAnimTimer = setTimeout(() => finishAnimationCommit(() => syncBookVisuals(true)), FLIP_DURATION * 0.65);
+        }
+      } else if (dragSheetIdx >= 0) {
+        const leaf = leafElements[dragSheetIdx];
+        isAnimating = true;
+        leaf.classList.remove('no-anim');
+        leaf.style.transform = '';
+        if (passedThreshold) {
+          spreadState = dragSheetIdx + 1;
+          leaf.classList.add('flipped');
+          bookCarriage.classList.remove('instant', 'cover-front', 'cover-back', 'open-spread');
+          bookCarriage.classList.add(spreadState === TOTAL_SHEETS ? 'cover-back' : 'open-spread');
+        } else {
+          leaf.classList.remove('flipped');
+        }
+        activeAnimTimer = setTimeout(() => finishAnimationCommit(() => {
+          leaf.classList.remove('turning');
+          updateStackZIndices(-1);
+          updateUIControls();
+        }), FLIP_DURATION * 0.75);
+      }
+    } else if (dragMode === 'flip-prev') {
+      if (isSingleMode) {
+        isAnimating = true;
+        singleTopLeaf.classList.add('animating');
+        if (passedThreshold) {
+          singleTopLeaf.style.transform = 'rotateY(180deg)';
+          const prevIdx = singlePage - 1;
+          activeAnimTimer = setTimeout(() => finishAnimationCommit(() => {
+            singlePage = prevIdx;
+            syncBookVisuals(true);
+          }), FLIP_DURATION * 0.72);
+        } else {
+          singleTopLeaf.style.transform = 'rotateY(0deg)';
+          activeAnimTimer = setTimeout(() => finishAnimationCommit(() => syncBookVisuals(true)), FLIP_DURATION * 0.65);
+        }
+      } else if (dragSheetIdx >= 0) {
+        const leaf = leafElements[dragSheetIdx];
+        isAnimating = true;
+        leaf.classList.remove('no-anim');
+        leaf.style.transform = '';
+        if (passedThreshold) {
+          spreadState = dragSheetIdx;
+          leaf.classList.remove('flipped');
+          bookCarriage.classList.remove('instant', 'cover-front', 'cover-back', 'open-spread');
+          bookCarriage.classList.add(spreadState === 0 ? 'cover-front' : 'open-spread');
+        } else {
+          leaf.classList.add('flipped');
+        }
+        activeAnimTimer = setTimeout(() => finishAnimationCommit(() => {
+          leaf.classList.remove('turning');
+          updateStackZIndices(-1);
+          updateUIControls();
+        }), FLIP_DURATION * 0.75);
+      }
+    }
+
+    dragMode = null;
+    dragSheetIdx = -1;
+  }
+
+  stageViewport.addEventListener('mousedown', onPointerDown);
+  window.addEventListener('mousemove', onPointerMove);
+  window.addEventListener('mouseup', onPointerUp);
+
+  stageViewport.addEventListener('touchstart', onPointerDown, { passive: true });
+  window.addEventListener('touchmove', onPointerMove, { passive: true });
+  window.addEventListener('touchend', onPointerUp);
+
+  // 8. Button & Keyboard Listeners
+  sidePrev.addEventListener('click', turnBackward);
+  sideNext.addEventListener('click', turnForward);
+  btnPrev.addEventListener('click', turnBackward);
+  btnNext.addEventListener('click', turnForward);
+  btnFirst.addEventListener('click', () => goToStep(0));
+  btnLast.addEventListener('click', () => goToStep(isSingleMode ? TOTAL_PAGES - 1 : TOTAL_SHEETS));
+
+  btnMode.addEventListener('click', () => {
+    // Sync current page index smoothly when switching modes
+    if (!isSingleMode) {
+      singlePage = spreadState === 0 ? 0 : spreadState === TOTAL_SHEETS ? TOTAL_PAGES - 1 : spreadState * 2 - 1;
+      modePreference = 'single';
+    } else {
+      spreadState = singlePage === 0 ? 0 : singlePage === TOTAL_PAGES - 1 ? TOTAL_SHEETS : Math.ceil(singlePage / 2);
+      modePreference = 'spread';
+    }
+    computeResponsiveLayout();
   });
-  closeHelpBtn.addEventListener('click', () => helpPopover.classList.remove('open'));
-  document.addEventListener('click', (e) => {
-    if (!helpPopover.contains(e.target) && e.target !== helpBtn) {
-      helpPopover.classList.remove('open');
+
+  btnFullscreen.addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
     }
   });
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
-      e.preventDefault();
-      goNext();
-    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-      e.preventDefault();
-      goPrev();
-    } else if (e.key === 'Home') {
-      e.preventDefault();
-      jumpToStep(0);
-    } else if (e.key === 'End') {
-      e.preventDefault();
-      jumpToStep(isSingleMode ? TOTAL_PAGES - 1 : 4);
-    } else if (e.key === '+' || e.key === '=') {
-      e.preventDefault();
-      setZoom(zoomLevel + 0.25);
-    } else if (e.key === '-') {
-      e.preventDefault();
-      setZoom(zoomLevel - 0.25);
-    } else if (e.key === '0') {
-      e.preventDefault();
-      setZoom(1);
-    } else if (e.key === 'Escape') {
-      helpPopover.classList.remove('open');
-      if (zoomLevel > 1) setZoom(1);
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    switch (e.key) {
+      case 'ArrowRight':
+      case 'PageDown':
+      case ' ':
+        e.preventDefault();
+        turnForward();
+        break;
+      case 'ArrowLeft':
+      case 'PageUp':
+        e.preventDefault();
+        turnBackward();
+        break;
+      case 'Home':
+        e.preventDefault();
+        goToStep(0);
+        break;
+      case 'End':
+        e.preventDefault();
+        goToStep(isSingleMode ? TOTAL_PAGES - 1 : TOTAL_SHEETS);
+        break;
+      case '+':
+      case '=':
+        e.preventDefault();
+        setZoom(zoomLevel + ZOOM_STEP);
+        break;
+      case '-':
+      case '_':
+        e.preventDefault();
+        setZoom(zoomLevel - ZOOM_STEP);
+        break;
+      case '0':
+      case 'Escape':
+        if (zoomLevel > 1) {
+          e.preventDefault();
+          setZoom(1);
+        }
+        break;
     }
   });
 
-  let resizeRaf = null;
   window.addEventListener('resize', () => {
-    if (resizeRaf) cancelAnimationFrame(resizeRaf);
-    resizeRaf = requestAnimationFrame(() => {
-      recalculateLayout();
-    });
+    computeResponsiveLayout();
   });
 
-  // 13. 초기화 실행
-  preloadAndDecodeAll();
-  buildDesktopLeaves();
-  recalculateLayout();
-  updateZoomTransform(false);
+  // 9. Initialize Everything
+  (async function init() {
+    buildSpreadLeaves();
+    computeResponsiveLayout();
+    await preloadAndDecodeAll();
+    syncBookVisuals(true);
+    requestAnimationFrame(() => {
+      document.getElementById('preload-overlay').classList.add('ready');
+    });
+  })();
 })();
 </script>
 </body>
